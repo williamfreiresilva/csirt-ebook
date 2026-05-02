@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSIRT Analyst — From Foundation to Expert</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary:    #0d1117;
+    --bg-secondary:  #161b22;
+    --bg-card:       #1c2333;
+    --bg-highlight:  #21262d;
+    --accent-blue:   #58a6ff;
+    --accent-green:  #3fb950;
+    --accent-orange: #f0883e;
+    --accent-red:    #f85149;
+    --accent-purple: #bc8cff;
+    --accent-cyan:   #39d0d8;
+    --accent-yellow: #e3b341;
+    --text-primary:  #e6edf3;
+    --text-secondary:#8b949e;
+    --text-muted:    #6e7681;
+    --border:        #30363d;
+    --font-main:     'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono:     'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  }
+
+  html { font-size: 10.5pt; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    line-height: 1.7;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ===== PRINT ===== */
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+  }
+
+  @media print {
+    body { background: #0d1117 !important; color: #e6edf3 !important; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; break-before: page; }
+    .avoid-break { page-break-inside: avoid; break-inside: avoid; }
+    a { color: var(--accent-blue) !important; text-decoration: none; }
+    .cover { page-break-after: always; break-after: page; }
+  }
+
+  /* ===== SCREEN WRAPPER ===== */
+  .book {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 18mm 16mm;
+  }
+
+  /* ===== COVER ===== */
+  .cover {
+    min-height: 270mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(160deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20mm 12mm;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(88,166,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 35% at 80% 80%, rgba(63,185,80,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cover-badge {
+    display: inline-block;
+    background: rgba(88,166,255,0.15);
+    border: 1px solid rgba(88,166,255,0.35);
+    color: var(--accent-blue);
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 2px;
+    margin-bottom: 12mm;
+  }
+
+  .cover-title {
+    font-size: 28pt;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text-primary);
+    margin-bottom: 4mm;
+    letter-spacing: -0.5px;
+  }
+
+  .cover-title span { color: var(--accent-blue); }
+
+  .cover-subtitle {
+    font-size: 12pt;
+    color: var(--text-secondary);
+    margin-bottom: 10mm;
+    max-width: 130mm;
+  }
+
+  .cover-divider {
+    width: 40mm;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+    margin: 8mm auto;
+  }
+
+  .cover-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 12mm;
+  }
+
+  .cover-pill {
+    background: var(--bg-highlight);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 7.5pt;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .cover-meta {
+    font-size: 8pt;
+    color: var(--text-muted);
+    margin-top: 6mm;
+  }
+
+  .cover-version {
+    font-size: 8pt;
+    color: var(--text-muted);
+    margin-top: 2mm;
+  }
+
+  /* ===== TOC ===== */
+  .toc-page { padding: 8mm 0; }
+
+  .toc-title {
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--accent-blue);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4mm;
+    margin-bottom: 6mm;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .toc-module { margin-bottom: 4mm; }
+
+  .toc-module-header {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-weight: 700;
+    font-size: 9.5pt;
+    color: var(--text-primary);
+    margin-bottom: 1mm;
+  }
+
+  .toc-module-num { color: var(--accent-blue); min-width: 22px; font-size: 8pt; }
+  .toc-module-dot { flex: 1; border-bottom: 1px dotted var(--border); margin: 0 4px; position: relative; bottom: 2px; }
+  .toc-module-page { color: var(--text-muted); font-size: 8pt; }
+  .toc-items { padding-left: 22px; }
+
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 8.5pt;
+    color: var(--text-secondary);
+    margin-bottom: 0.5mm;
+  }
+
+  .toc-item-dot { flex: 1; border-bottom: 1px dotted rgba(48,54,61,0.5); margin: 0 4px; position: relative; bottom: 2px; }
+  .toc-item-page { color: var(--text-muted); font-size: 7.5pt; }
+
+  /* ===== SECTION HEADERS ===== */
+  .module-header {
+    margin-bottom: 6mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .module-number {
+    display: inline-block;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 1mm;
+  }
+
+  .module-title {
+    font-size: 18pt;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .module-title span { color: var(--accent-blue); }
+
+  .module-desc {
+    font-size: 9pt;
+    color: var(--text-secondary);
+    margin-top: 2mm;
+    max-width: 140mm;
+  }
+
+  h2 {
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: var(--accent-blue);
+    margin: 7mm 0 3mm;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent-blue);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  h3 { font-size: 10.5pt; font-weight: 700; color: var(--accent-cyan); margin: 5mm 0 2mm; }
+  h4 { font-size: 9.5pt; font-weight: 700; color: var(--accent-yellow); margin: 4mm 0 1.5mm; }
+
+  p { margin-bottom: 2.5mm; font-size: 9pt; color: var(--text-primary); }
+
+  ul, ol { margin: 2mm 0 3mm 5mm; font-size: 9pt; }
+  li { margin-bottom: 1.5mm; color: var(--text-primary); padding-left: 2mm; }
+  ul li::marker { color: var(--accent-blue); }
+  ol li::marker { color: var(--accent-blue); font-weight: 700; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4mm 5mm;
+    margin: 3mm 0;
+  }
+
+  .card-title {
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2mm;
+  }
+
+  /* ===== CALLOUTS ===== */
+  .callout {
+    border-left: 3px solid;
+    padding: 3mm 4mm;
+    margin: 3mm 0;
+    border-radius: 0 3px 3px 0;
+    font-size: 8.5pt;
+  }
+
+  .callout-tip    { border-color: var(--accent-green);  background: rgba(63,185,80,0.07);  }
+  .callout-warn   { border-color: var(--accent-orange); background: rgba(240,136,62,0.07); }
+  .callout-danger { border-color: var(--accent-red);    background: rgba(248,81,73,0.07);  }
+  .callout-info   { border-color: var(--accent-blue);   background: rgba(88,166,255,0.07); }
+  .callout-expert { border-color: var(--accent-purple); background: rgba(188,140,255,0.07);}
+
+  .callout-icon {
+    font-weight: 700;
+    margin-bottom: 1mm;
+    display: block;
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .callout-tip    .callout-icon { color: var(--accent-green); }
+  .callout-warn   .callout-icon { color: var(--accent-orange); }
+  .callout-danger .callout-icon { color: var(--accent-red); }
+  .callout-info   .callout-icon { color: var(--accent-blue); }
+  .callout-expert .callout-icon { color: var(--accent-purple); }
+
+  /* ===== CODE ===== */
+  code {
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    background: var(--bg-highlight);
+    color: var(--accent-cyan);
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+
+  pre {
+    background: var(--bg-highlight);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3mm 4mm;
+    margin: 3mm 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    line-height: 1.6;
+    color: var(--accent-cyan);
+  }
+
+  pre .comment { color: var(--text-muted); font-style: italic; }
+  pre .keyword { color: var(--accent-purple); }
+  pre .string  { color: var(--accent-green); }
+  pre .var     { color: var(--accent-orange); }
+
+  /* ===== TABLES ===== */
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 3mm 0; }
+  th {
+    background: var(--bg-highlight);
+    color: var(--accent-blue);
+    text-align: left;
+    padding: 2mm 3mm;
+    border: 1px solid var(--border);
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  td { padding: 2mm 3mm; border: 1px solid var(--border); color: var(--text-primary); vertical-align: top; }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  /* ===== PHASE BLOCKS ===== */
+  .phase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 3mm 0; }
+
+  .phase-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3mm 4mm;
+  }
+
+  .phase-card-title {
+    font-size: 8.5pt;
+    font-weight: 700;
+    margin-bottom: 2mm;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .phase-card ul { margin: 0; }
+  .ph-prep    .phase-card-title { color: var(--accent-green); }
+  .ph-detect  .phase-card-title { color: var(--accent-yellow); }
+  .ph-contain .phase-card-title { color: var(--accent-orange); }
+  .ph-post    .phase-card-title { color: var(--accent-purple); }
+
+  /* ===== SKILL LEVELS ===== */
+  .level-badge {
+    display: inline-block;
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-bottom: 2mm;
+  }
+
+  .level-foundation  { background: rgba(63,185,80,0.2);   color: var(--accent-green);  border: 1px solid rgba(63,185,80,0.4);  }
+  .level-intermediate{ background: rgba(88,166,255,0.2);  color: var(--accent-blue);   border: 1px solid rgba(88,166,255,0.4); }
+  .level-advanced    { background: rgba(240,136,62,0.2);  color: var(--accent-orange); border: 1px solid rgba(240,136,62,0.4); }
+  .level-expert      { background: rgba(188,140,255,0.2); color: var(--accent-purple); border: 1px solid rgba(188,140,255,0.4);}
+
+  /* ===== ROADMAP ===== */
+  .roadmap {
+    position: relative;
+    margin: 4mm 0;
+    padding-left: 8mm;
+    border-left: 2px solid var(--border);
+  }
+
+  .roadmap-item { position: relative; margin-bottom: 5mm; padding-left: 6mm; }
+
+  .roadmap-item::before {
+    content: '';
+    position: absolute;
+    left: -10mm;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid;
+    background: var(--bg-primary);
+  }
+
+  .roadmap-item.foundation::before    { border-color: var(--accent-green);  }
+  .roadmap-item.intermediate::before  { border-color: var(--accent-blue);   }
+  .roadmap-item.advanced::before      { border-color: var(--accent-orange); }
+  .roadmap-item.expert::before        { border-color: var(--accent-purple); }
+
+  .roadmap-title  { font-weight: 700; font-size: 9.5pt; margin-bottom: 1mm; }
+  .roadmap-desc   { font-size: 8.5pt; color: var(--text-secondary); }
+
+  /* ===== TOOL TAGS ===== */
+  .tool-tag {
+    display: inline-block;
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 2px;
+    margin: 1px 2px;
+    border: 1px solid;
+  }
+
+  .tag-edr     { background: rgba(248,81,73,0.15);   color: var(--accent-red);    border-color: rgba(248,81,73,0.35); }
+  .tag-siem    { background: rgba(88,166,255,0.15);  color: var(--accent-blue);   border-color: rgba(88,166,255,0.35);}
+  .tag-identity{ background: rgba(57,208,216,0.15);  color: var(--accent-cyan);   border-color: rgba(57,208,216,0.35);}
+  .tag-email   { background: rgba(227,179,65,0.15);  color: var(--accent-yellow); border-color: rgba(227,179,65,0.35);}
+  .tag-os      { background: rgba(63,185,80,0.15);   color: var(--accent-green);  border-color: rgba(63,185,80,0.35); }
+  .tag-network { background: rgba(188,140,255,0.15); color: var(--accent-purple); border-color: rgba(188,140,255,0.35);}
+  .tag-concept { background: rgba(240,136,62,0.15);  color: var(--accent-orange); border-color: rgba(240,136,62,0.35);}
+
+  /* ===== CHECKLIST ===== */
+  .checklist { list-style: none; margin: 2mm 0 3mm 0; padding: 0; font-size: 9pt; }
+  .checklist li { padding-left: 5mm; position: relative; margin-bottom: 1.5mm; }
+  .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--text-muted); }
+
+  /* ===== DIVIDER ===== */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 5mm 0; }
+
+  /* ===== TWO / THREE COLS ===== */
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 2mm 0; }
+  .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin: 2mm 0; }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight-box {
+    background: var(--bg-card);
+    border: 1px solid var(--accent-blue);
+    border-radius: 4px;
+    padding: 4mm 5mm;
+    margin: 4mm 0;
+  }
+
+  .highlight-box-title {
+    font-size: 9pt;
+    font-weight: 700;
+    color: var(--accent-blue);
+    margin-bottom: 2mm;
+  }
+
+  /* ===== MITRE ===== */
+  .mitre-technique {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    background: rgba(248,81,73,0.1);
+    border: 1px solid rgba(248,81,73,0.3);
+    color: var(--accent-red);
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin: 1px;
+  }
+
+  /* ===== FOOTER ===== */
+  .book-footer {
+    margin-top: 10mm;
+    padding-top: 4mm;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 7.5pt;
+    color: var(--text-muted);
+  }
+
+  /* ===== SCREEN NAV ===== */
+  .screen-nav {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .screen-nav a {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--accent-blue);
+    font-size: 7.5pt;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .screen-nav a:hover { background: var(--bg-highlight); }
+
+  @media screen {
+    body { padding: 0 0 20mm; }
+    .book { box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN NAV -->
+<nav class="screen-nav no-print">
+  <a href="#cover">Cover</a>
+  <a href="#toc">Contents</a>
+  <a href="#mod0">M0 – Foundations</a>
+  <a href="#mod1">M1 – EDR</a>
+  <a href="#mod2">M2 – SIEM</a>
+  <a href="#mod3">M3 – Identity</a>
+  <a href="#mod4">M4 – Email</a>
+  <a href="#mod5">M5 – IR Lifecycle</a>
+  <a href="#mod6">M6 – Detection Eng.</a>
+  <a href="#mod7">M7 – Playbooks</a>
+  <a href="#mod8">M8 – Expert</a>
+</nav>
+
+<div class="book">
+
+<!-- ==================== COVER ==================== -->
+<div class="cover" id="cover">
+  <span class="cover-badge">CSIRT · Endpoint Focus · IR Lifecycle</span>
+  <div class="cover-title">
+    CSIRT Analyst<br><span>From Foundation to Expert</span>
+  </div>
+  <div class="cover-subtitle">
+    A complete study guide for Incident Response analysts focused on EDR, SIEM, Identity &amp; Email security
+  </div>
+  <div class="cover-divider"></div>
+  <div class="cover-pills">
+    <span class="cover-pill">CrowdStrike Falcon</span>
+    <span class="cover-pill">Microsoft Defender for Endpoint</span>
+    <span class="cover-pill">IBM QRadar</span>
+    <span class="cover-pill">Entra ID</span>
+    <span class="cover-pill">NIST SP 800-61</span>
+    <span class="cover-pill">MITRE ATT&amp;CK</span>
+    <span class="cover-pill">Detection Engineering</span>
+    <span class="cover-pill">Playbooks &amp; Runbooks</span>
+    <span class="cover-pill">Lessons Learned</span>
+  </div>
+  <div class="cover-meta">
+    Focused on the Tier III analyst reality — from triage to post-incident reporting
+  </div>
+  <div class="cover-version">v1.0 · 2025–2026 · NIST CSF 2.0 Aligned</div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="toc-page page-break" id="toc">
+  <div class="toc-title">Table of Contents</div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M0</span>
+      Essential Foundations
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">4</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">Networking, Operating Systems &amp; Protocols<span class="toc-item-dot"></span><span class="toc-item-page">4</span></div>
+      <div class="toc-item">Security Concepts: CIA Triad, IOC, IOA, TTPs<span class="toc-item-dot"></span><span class="toc-item-page">4</span></div>
+      <div class="toc-item">MITRE ATT&amp;CK Framework<span class="toc-item-dot"></span><span class="toc-item-page">5</span></div>
+      <div class="toc-item">Recommended Study Resources<span class="toc-item-dot"></span><span class="toc-item-page">5</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M1</span>
+      EDR — Endpoint Detection &amp; Response
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">6</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">CrowdStrike Falcon — Architecture &amp; Triage<span class="toc-item-dot"></span><span class="toc-item-page">6</span></div>
+      <div class="toc-item">Microsoft Defender for Endpoint<span class="toc-item-dot"></span><span class="toc-item-page">7</span></div>
+      <div class="toc-item">False Positive Management<span class="toc-item-dot"></span><span class="toc-item-page">8</span></div>
+      <div class="toc-item">Real Time Response (RTR) &amp; Containment<span class="toc-item-dot"></span><span class="toc-item-page">8</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M2</span>
+      SIEM — IBM QRadar
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">9</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">QRadar Architecture &amp; Event Correlation<span class="toc-item-dot"></span><span class="toc-item-page">9</span></div>
+      <div class="toc-item">Offenses, Rules &amp; AQL<span class="toc-item-dot"></span><span class="toc-item-page">9</span></div>
+      <div class="toc-item">EDR + SIEM Cross-Correlation<span class="toc-item-dot"></span><span class="toc-item-page">10</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M3</span>
+      Identity — Entra ID (Azure AD)
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">11</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">Sign-in Logs, Conditional Access &amp; Identity Protection<span class="toc-item-dot"></span><span class="toc-item-page">11</span></div>
+      <div class="toc-item">Account Compromise Investigation<span class="toc-item-dot"></span><span class="toc-item-page">11</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M4</span>
+      Email Security Investigation
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">12</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">Phishing, BEC &amp; Header Analysis<span class="toc-item-dot"></span><span class="toc-item-page">12</span></div>
+      <div class="toc-item">Microsoft Defender for Office 365<span class="toc-item-dot"></span><span class="toc-item-page">12</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M5</span>
+      IR Lifecycle — NIST SP 800-61
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">13</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">Phase 1: Preparation<span class="toc-item-dot"></span><span class="toc-item-page">13</span></div>
+      <div class="toc-item">Phase 2: Detection &amp; Analysis<span class="toc-item-dot"></span><span class="toc-item-page">14</span></div>
+      <div class="toc-item">Phase 3: Containment, Eradication &amp; Recovery<span class="toc-item-dot"></span><span class="toc-item-page">15</span></div>
+      <div class="toc-item">Phase 4: Post-Incident Activity &amp; Lessons Learned<span class="toc-item-dot"></span><span class="toc-item-page">16</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M6</span>
+      Detection Engineering
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">17</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">IOA, IOC &amp; Custom Rules in Falcon<span class="toc-item-dot"></span><span class="toc-item-page">17</span></div>
+      <div class="toc-item">Exclusions, Suppressions &amp; Tuning<span class="toc-item-dot"></span><span class="toc-item-page">18</span></div>
+      <div class="toc-item">Detection Engineering Pipeline<span class="toc-item-dot"></span><span class="toc-item-page">18</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M7</span>
+      Playbooks, Runbooks &amp; Lessons Learned
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">19</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">How to Build an IR Playbook<span class="toc-item-dot"></span><span class="toc-item-page">19</span></div>
+      <div class="toc-item">Operational Runbook<span class="toc-item-dot"></span><span class="toc-item-page">20</span></div>
+      <div class="toc-item">Lessons Learned Report<span class="toc-item-dot"></span><span class="toc-item-page">21</span></div>
+    </div>
+  </div>
+
+  <div class="toc-module">
+    <div class="toc-module-header">
+      <span class="toc-module-num">M8</span>
+      Expert Track — Threat Hunting &amp; Maturity
+      <span class="toc-module-dot"></span>
+      <span class="toc-module-page">22</span>
+    </div>
+    <div class="toc-items">
+      <div class="toc-item">Proactive Threat Hunting<span class="toc-item-dot"></span><span class="toc-item-page">22</span></div>
+      <div class="toc-item">Metrics, Maturity &amp; Automation<span class="toc-item-dot"></span><span class="toc-item-page">23</span></div>
+      <div class="toc-item">Certifications &amp; Career Roadmap<span class="toc-item-dot"></span><span class="toc-item-page">23</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODULE 0 — FOUNDATIONS ==================== -->
+<div class="page-break" id="mod0">
+  <div class="module-header">
+    <span class="module-number">Module 0</span>
+    <div class="module-title"><span>Essential</span> Foundations</div>
+    <div class="module-desc">The solid base every CSIRT analyst must master before touching any tool.</div>
+  </div>
+  <span class="level-badge level-foundation">Foundation</span>
+
+  <h2>Networking &amp; Protocols</h2>
+  <p>Understanding network traffic is critical for correlating endpoint events with suspicious communications. A Tier III analyst must read logs and packet captures naturally.</p>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Essential Protocols</div>
+      <ul>
+        <li><strong>DNS</strong> — Name resolution, DNS tunneling, DGA detection</li>
+        <li><strong>HTTP/HTTPS</strong> — Methods, headers, beaconing patterns</li>
+        <li><strong>SMB</strong> — Lateral movement, Pass-the-Hash, EternalBlue</li>
+        <li><strong>Kerberos</strong> — AS-REQ, TGT, Pass-the-Ticket, Kerberoasting</li>
+        <li><strong>LDAP/LDAPS</strong> — AD queries, AD reconnaissance</li>
+        <li><strong>RDP</strong> — Legitimate and malicious remote access</li>
+        <li><strong>WMI/WinRM</strong> — Remote execution and lateral movement</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-cyan)">OSI Model for IR</div>
+      <ul>
+        <li><strong>L7 App:</strong> HTTP, DNS, SMTP — attack payload</li>
+        <li><strong>L4 Transport:</strong> TCP/UDP — ports, beaconing</li>
+        <li><strong>L3 Network:</strong> IP — C2 communication, exfiltration</li>
+        <li><strong>L2 Data Link:</strong> MAC — ARP spoofing, rogue devices</li>
+      </ul>
+      <div style="margin-top:2mm;font-size:8pt;color:var(--text-secondary)">
+        For IR, focus on L3–L7. The endpoint lives at L7.
+      </div>
+    </div>
+  </div>
+
+  <h2>Operating Systems — Windows Focus</h2>
+  <p>Most enterprise endpoints run Windows. Mastering its internal structure is essential for distinguishing legitimate from malicious behavior.</p>
+
+  <div class="card">
+    <div class="card-title" style="color:var(--accent-orange)">Windows: Critical IR Artifacts</div>
+    <div class="cols-2">
+      <ul>
+        <li><strong>Prefetch</strong> — Execution evidence (<code>C:\Windows\Prefetch\</code>)</li>
+        <li><strong>Registry Run Keys</strong> — Persistence (<code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</code>)</li>
+        <li><strong>Event Logs</strong> — Security (4624, 4625, 4688, 4698, 4720), System, Application</li>
+        <li><strong>Amcache / Shimcache</strong> — Binary execution history</li>
+      </ul>
+      <ul>
+        <li><strong>WMI Subscriptions</strong> — Persistence via WMI (<code>__EventFilter</code>)</li>
+        <li><strong>Scheduled Tasks</strong> — <code>C:\Windows\System32\Tasks\</code></li>
+        <li><strong>$MFT / $USN Journal</strong> — File creation tracking</li>
+        <li><strong>Lsass.exe</strong> — Credential dumping target (Mimikatz)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <span class="callout-icon">📚 Recommended Study</span>
+    <strong>Windows Internals</strong> (Mark Russinovich) — understand processes, handles and kernel structure. On YouTube: <em>13Cubed</em> and <em>John Hammond</em> for Windows forensics. Platform: <strong>TryHackMe</strong> — rooms "Windows Forensics 1 &amp; 2".
+  </div>
+
+  <h2>Core Security Concepts</h2>
+
+  <table>
+    <thead>
+      <tr><th>Concept</th><th>Definition</th><th>Practical Example in Falcon</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>IOC</strong><br><span style="font-size:7.5pt;color:var(--text-muted)">Indicator of Compromise</span></td>
+        <td>Forensic evidence of intrusion. Static, looks at the past.</td>
+        <td>Known malware hash, C2 IP address, malicious domain</td>
+      </tr>
+      <tr>
+        <td><strong>IOA</strong><br><span style="font-size:7.5pt;color:var(--text-muted)">Indicator of Attack</span></td>
+        <td>Behavioral sequence that indicates attack intent. Dynamic.</td>
+        <td>PowerShell spawning cmd.exe → outbound network connection</td>
+      </tr>
+      <tr>
+        <td><strong>TTP</strong><br><span style="font-size:7.5pt;color:var(--text-muted)">Tactics, Techniques &amp; Procedures</span></td>
+        <td>How the adversary operates. Mapped in MITRE ATT&amp;CK.</td>
+        <td>T1055 (Process Injection), T1003 (Credential Dumping)</td>
+      </tr>
+      <tr>
+        <td><strong>FP / FN</strong><br><span style="font-size:7.5pt;color:var(--text-muted)">False Positive / Negative</span></td>
+        <td>Unwarranted alert (FP) or undetected threat (FN).</td>
+        <td>Validar.exe flagged as suspicious by Falcon = FP</td>
+      </tr>
+      <tr>
+        <td><strong>MTTD / MTTR</strong></td>
+        <td>Mean Time to Detect / Mean Time to Respond. Maturity metrics.</td>
+        <td>Reduced through tuning and triage automation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>MITRE ATT&amp;CK Framework</h2>
+  <p>MITRE ATT&amp;CK is the universal vocabulary of the security community for describing adversary behaviors. Every Falcon detection maps to one or more techniques.</p>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-red)">Tactics (Enterprise Matrix) — Kill Chain Order</div>
+    <div class="cols-3" style="font-size:8pt;">
+      <div>
+        <strong style="color:var(--accent-red)">TA0001</strong> Initial Access<br>
+        <strong style="color:var(--accent-red)">TA0002</strong> Execution<br>
+        <strong style="color:var(--accent-red)">TA0003</strong> Persistence<br>
+        <strong style="color:var(--accent-red)">TA0004</strong> Privilege Escalation
+      </div>
+      <div>
+        <strong style="color:var(--accent-red)">TA0005</strong> Defense Evasion<br>
+        <strong style="color:var(--accent-red)">TA0006</strong> Credential Access<br>
+        <strong style="color:var(--accent-red)">TA0007</strong> Discovery<br>
+        <strong style="color:var(--accent-red)">TA0008</strong> Lateral Movement
+      </div>
+      <div>
+        <strong style="color:var(--accent-red)">TA0009</strong> Collection<br>
+        <strong style="color:var(--accent-red)">TA0010</strong> Exfiltration<br>
+        <strong style="color:var(--accent-red)">TA0011</strong> Command &amp; Control<br>
+        <strong style="color:var(--accent-red)">TA0040</strong> Impact
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">✅ Practical Tip</span>
+    When receiving a detection in Falcon, immediately identify the MITRE tactic. This guides your ENTIRE investigation and defines the scope of potential impact.
+  </div>
+
+  <h2>Study Resources — Foundation</h2>
+  <table>
+    <thead><tr><th>Platform</th><th>Recommended Content</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td>TryHackMe</td><td>SOC Level 1 Path, Windows Fundamentals 1–3, Networking</td><td>Beginner</td></tr>
+      <tr><td>Hack The Box</td><td>Starting Point, Sherlocks (Blue Team)</td><td>Beginner→Medium</td></tr>
+      <tr><td>Let's Defend</td><td>SOC Analyst Learning Path, Phishing Analysis</td><td>Beginner→Medium</td></tr>
+      <tr><td>YouTube</td><td>13Cubed (Forensics), John Hammond (CTF/Malware), DFIR.science</td><td>All levels</td></tr>
+      <tr><td>MITRE</td><td>attack.mitre.org — study the most commonly used APT techniques</td><td>All levels</td></tr>
+      <tr><td>Books</td><td>The Practice of Network Security Monitoring (Bejtlich), Blue Team Handbook</td><td>Medium</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== MODULE 1 — EDR ==================== -->
+<div class="page-break" id="mod1">
+  <div class="module-header">
+    <span class="module-number">Module 1</span>
+    <div class="module-title">EDR — <span>Endpoint Detection &amp; Response</span></div>
+    <div class="module-desc">CrowdStrike Falcon as the primary tool. MDE as a complementary source of investigation.</div>
+  </div>
+  <span class="level-badge level-intermediate">Intermediate → Advanced</span>
+
+  <h2>CrowdStrike Falcon — Architecture</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Key Components</div>
+      <ul>
+        <li><strong>Falcon Sensor</strong> — Lightweight agent collecting real-time telemetry</li>
+        <li><strong>Falcon Insight (EDR)</strong> — Endpoint visibility and investigation</li>
+        <li><strong>Process Tree</strong> — Process hierarchy with full context</li>
+        <li><strong>Threat Intelligence</strong> — Enrichment with adversary intel</li>
+        <li><strong>RTR</strong> — Real Time Response for remote action</li>
+        <li><strong>CrowdScore</strong> — Environment risk score</li>
+        <li><strong>Falcon NG-SIEM</strong> — Third-party log ingestion</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-green)">Detection Logic</div>
+      <ul>
+        <li><strong>IOA-based</strong> — Sequential behavior (attack pattern)</li>
+        <li><strong>IOC-based</strong> — Known malicious hash, IP, domain</li>
+        <li><strong>ML-based</strong> — Machine learning for unknown threats</li>
+        <li><strong>Custom IOA</strong> — Rules created by the team for the environment</li>
+        <li><strong>Severity Levels</strong> — Critical, High, Medium, Low, Informational</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Triage Methodology in Falcon</h2>
+  <p>The flow below represents the complete process from receiving a detection to resolution or escalation. This is the core of Tier III work.</p>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">🔄 TRIAGE FLOW — CROWDSTRIKE FALCON</div>
+    <div style="font-size:8.5pt; line-height:2;">
+      <strong style="color:var(--accent-blue)">1. ASSIGN</strong> → Assign the detection to yourself. Change status to <em>"In Progress"</em>.<br>
+      <strong style="color:var(--accent-yellow)">2. CONTEXT</strong> → Identify: host, user, time, severity, MITRE tactic.<br>
+      <strong style="color:var(--accent-cyan)">3. PROCESS TREE</strong> → Analyze the process tree. Who spawned what? Suspicious parameters?<br>
+      <strong style="color:var(--accent-orange)">4. PIVOT</strong> → Search the host in other systems: MDE, QRadar, Entra ID.<br>
+      <strong style="color:var(--accent-purple)">5. ENRICH</strong> → Check hash/IP/domain in VirusTotal, Falcon Intel, ThreatConnect.<br>
+      <strong style="color:var(--accent-red)">6. DECISION</strong> → True Positive (escalate/contain) or False Positive (document and suggest exception)?<br>
+      <strong style="color:var(--accent-green)">7. CLOSE/ESCALATE</strong> → Close with justification or escalate with documented timeline.
+    </div>
+  </div>
+
+  <h3>Process Tree Analysis — Questions to Ask</h3>
+  <ul>
+    <li>Is the parent process expected? (e.g., <code>explorer.exe</code> → <code>powershell.exe</code> is suspicious in an automated context)</li>
+    <li>Do the command-line arguments make sense? Is there Base64 encoding? Flags like <code>-EncodedCommand</code>?</li>
+    <li>Was there file creation, registry modification, or network connection after the process?</li>
+    <li>Is the binary signed? Is the signature valid? Is the path expected?</li>
+    <li>Was the process executed by a human user or a service account/automation?</li>
+  </ul>
+
+  <div class="callout callout-warn">
+    <span class="callout-icon">⚠️ Real-World Scenario: Validar.exe and Internal Tools</span>
+    Internally developed tools like <code>Validar.exe</code> generate detections because they lack digital signatures, exhibit behavior similar to pentest tools, or make uncommon system calls. Investigation must confirm: (1) Is the binary the legitimate one? Verify hash against baseline. (2) Was it executed from the expected location? (3) By the expected user/account? If everything matches — it's a documented FP. Improvement suggestion: digitally sign internal tools and create a scoped Custom IOA exclusion with context.
+  </div>
+
+  <h3>PowerShell — Distinguishing Legitimate from Malicious</h3>
+  <table>
+    <thead><tr><th>Indicator</th><th>Benign</th><th>Suspicious / Malicious</th></tr></thead>
+    <tbody>
+      <tr><td>Parent Process</td><td>services.exe, task scheduler</td><td>winword.exe, excel.exe, mshta.exe</td></tr>
+      <tr><td>-EncodedCommand</td><td>Rarely in legitimate scripts</td><td>Payload obfuscation</td></tr>
+      <tr><td>-ExecutionPolicy Bypass</td><td>Can be legitimate in automation</td><td>Combined with other flags = suspicious</td></tr>
+      <tr><td>Network connection</td><td>Internal management (WinRM)</td><td>External IPs, uncommon ports</td></tr>
+      <tr><td>Download (IEX, DownloadString)</td><td>Installing legitimate PS modules</td><td>Fileless malware, payload cradle</td></tr>
+      <tr><td>LSASS access</td><td>Never</td><td>Immediate credential dumping indicator</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Real Time Response (RTR)</h2>
+  <p>RTR allows direct action on the endpoint without physical access. It bridges detection and immediate containment.</p>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-green)">Essential RTR Commands</div>
+      <pre>ls                  <span class="comment"># list directory</span>
+cat &lt;file&gt;          <span class="comment"># read file content</span>
+ps                  <span class="comment"># list processes</span>
+netstat             <span class="comment"># network connections</span>
+reg query &lt;key&gt;    <span class="comment"># query registry</span>
+get &lt;file&gt;         <span class="comment"># download for analysis</span>
+put &lt;file&gt;         <span class="comment"># upload tools</span>
+runscript           <span class="comment"># run script from library</span>
+contain             <span class="comment"># isolate host from network</span></pre>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-orange)">When to Contain a Host</div>
+      <ul>
+        <li>Malware confirmed actively running</li>
+        <li>Lateral movement identified or in progress</li>
+        <li>Credential dumping confirmed (Mimikatz, LSASS)</li>
+        <li>Ransomware behavior detected</li>
+        <li>Confirmed C2 communication</li>
+        <li>Sensitive data actively being exfiltrated</li>
+      </ul>
+      <div class="callout callout-danger" style="margin-top:2mm;">
+        <span class="callout-icon">🔴 WARNING</span>
+        Containment isolates the host from the network but maintains the Falcon connection. Confirm with the team before containing critical hosts (production servers, OT/ICS).
+      </div>
+    </div>
+  </div>
+
+  <h2>Microsoft Defender for Endpoint (MDE)</h2>
+  <p>MDE is part of the Microsoft ecosystem and offers complementary visibility, especially with native integration to Entra ID, Intune, Defender for Office 365 and SharePoint.</p>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-cyan)">Complementary Uses of MDE for Falcon Analysts</div>
+    <div class="cols-2">
+      <ul>
+        <li><strong>Advanced Hunting (KQL)</strong> — Queries on DeviceProcessEvents, DeviceNetworkEvents, DeviceFileEvents</li>
+        <li><strong>Intune Correlation</strong> — Compliance, MDM status, patch level</li>
+        <li><strong>Device Timeline</strong> — Chronological activity complementing Falcon</li>
+      </ul>
+      <ul>
+        <li><strong>SecureScore</strong> — Endpoint security posture</li>
+        <li><strong>Falcon × MDE Conflicts</strong> — Both have sensors; mutual exclusions are required. Verify MsSense.exe is in Falcon exclusions</li>
+        <li><strong>Defender Antivirus</strong> — May conflict in active mode with Falcon NGAV</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Advanced Hunting — Essential KQL Queries</h3>
+  <pre><span class="comment">// Suspicious processes in the last 24 hours</span>
+<span class="keyword">DeviceProcessEvents</span>
+| <span class="keyword">where</span> Timestamp > ago(24h)
+| <span class="keyword">where</span> FileName <span class="keyword">in~</span> (<span class="string">"powershell.exe"</span>, <span class="string">"cmd.exe"</span>, <span class="string">"wscript.exe"</span>)
+| <span class="keyword">where</span> InitiatingProcessFileName <span class="keyword">in~</span> (<span class="string">"winword.exe"</span>, <span class="string">"excel.exe"</span>, <span class="string">"outlook.exe"</span>)
+| <span class="keyword">project</span> Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName
+
+<span class="comment">// Network connections to external IPs by PowerShell</span>
+<span class="keyword">DeviceNetworkEvents</span>
+| <span class="keyword">where</span> Timestamp > ago(1h)
+| <span class="keyword">where</span> InitiatingProcessFileName == <span class="string">"powershell.exe"</span>
+| <span class="keyword">where</span> RemoteIPType == <span class="string">"Public"</span>
+| <span class="keyword">project</span> Timestamp, DeviceName, RemoteIP, RemotePort, RemoteUrl</pre>
+
+  <h2>False Positive Management — Recommended Process</h2>
+
+  <div class="roadmap">
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">1. Confirm it is a FP</div>
+      <div class="roadmap-desc">Validate the binary/behavior with the IT team, tool owner, change management logs. Confirm hash, path and executing account.</div>
+    </div>
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">2. Document the FP</div>
+      <div class="roadmap-desc">Record in the ticket: what it was, why it is a FP, supporting evidence. Include hash, path, user, parent process context.</div>
+    </div>
+    <div class="roadmap-item intermediate">
+      <div class="roadmap-title">3. Suggest an Exception or Suppression</div>
+      <div class="roadmap-desc">Create a formal suggestion for the Detection Engineering team. Specify minimum scope — be surgical. Never suppress more than necessary.</div>
+    </div>
+    <div class="roadmap-item advanced">
+      <div class="roadmap-title">4. Record a Lesson Learned</div>
+      <div class="roadmap-desc">A recurring FP pattern signals a missing exception or inadequate tuning. Record for inclusion in the next Detection Engineering cycle.</div>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <span class="callout-icon">📌 Falcon × Microsoft Conflicts (SharePoint, OneDrive, Intune, MsSense)</span>
+    Falcon is a third-party product in the Microsoft ecosystem. Conflicts occur because both solutions monitor the same endpoint. Recommendations: (1) Mutual exclusions documented and periodically reviewed. (2) MsSense.exe and MsMpEng.exe should be in Falcon's process exclusions if MDE is active on the same endpoint. (3) OneDrive and SharePoint generate massive file operations that may trigger exfiltration rules — contextualize by process path and service account.
+  </div>
+</div>
+
+<!-- ==================== MODULE 2 — SIEM ==================== -->
+<div class="page-break" id="mod2">
+  <div class="module-header">
+    <span class="module-number">Module 2</span>
+    <div class="module-title">SIEM — <span>IBM QRadar</span></div>
+    <div class="module-desc">Event correlation, offense investigation and EDR integration for a complete incident picture.</div>
+  </div>
+  <span class="level-badge level-intermediate">Intermediate</span>
+
+  <h2>QRadar Architecture</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Main Components</div>
+      <ul>
+        <li><strong>Event Collector</strong> — Collects logs from sources (syslog, JDBC, API)</li>
+        <li><strong>Event Processor</strong> — Normalizes, parses and correlates events</li>
+        <li><strong>Flow Collector/Processor</strong> — Processes NetFlow/IPFIX for traffic analysis</li>
+        <li><strong>Console</strong> — Central interface for investigation and management</li>
+        <li><strong>Magistrate</strong> — Correlation engine that generates Offenses</li>
+        <li><strong>DSM (Device Support Module)</strong> — Parser for each log source</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-green)">Relevant Log Sources for CSIRT</div>
+      <ul>
+        <li><strong>Windows Event Logs</strong> — Security, System, Application via WinCollect</li>
+        <li><strong>CrowdStrike Falcon</strong> — Detections via API/Syslog</li>
+        <li><strong>Microsoft Defender</strong> — Alerts via Microsoft Graph Security API</li>
+        <li><strong>Entra ID</strong> — Sign-in logs, audit logs via Azure Monitor</li>
+        <li><strong>Exchange/O365</strong> — Mail flow, DLP events</li>
+        <li><strong>Firewall/Proxy</strong> — Network traffic, blocked URLs</li>
+        <li><strong>VPN</strong> — Remote authentications, geolocation</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Offenses — The Heart of QRadar</h2>
+  <p>An <strong>Offense</strong> in QRadar is generated when correlation rules fire for the same source/destination IP or user within a time window. It is the equivalent of an "incident" in QRadar.</p>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">🔍 ANATOMY OF AN OFFENSE</div>
+    <div style="font-size:8.5pt;line-height:2;">
+      <strong style="color:var(--accent-blue)">Offense ID</strong> → Unique identifier<br>
+      <strong style="color:var(--accent-yellow)">Magnitude</strong> → Composite score (Relevance × Severity × Credibility)<br>
+      <strong style="color:var(--accent-cyan)">Source IP / Username</strong> → Origin point of the behavior<br>
+      <strong style="color:var(--accent-orange)">Contributing Rules</strong> → Which rules fired and how many times<br>
+      <strong style="color:var(--accent-green)">Events / Flows</strong> → Raw evidence composing the offense<br>
+      <strong style="color:var(--accent-purple)">Last Event</strong> → When was the most recent event (is the offense still active?)<br>
+      <strong style="color:var(--accent-red)">Categories</strong> → MITRE/QRadar classification of the behavior
+    </div>
+  </div>
+
+  <h3>Offense Investigation Process in QRadar</h3>
+  <ol>
+    <li><strong>Open the Offense</strong> — Check magnitude, source, categories and triggered rules</li>
+    <li><strong>Drill Down into Events</strong> — Analyze raw events. Use Event Viewer with filter by source IP or username</li>
+    <li><strong>Correlate with Network Flows</strong> — Is there suspicious communication associated with the same IP/host?</li>
+    <li><strong>Asset Context</strong> — Identify the asset: critical server? User workstation? What is the risk weight?</li>
+    <li><strong>Pivot to EDR</strong> — Search the same host in Falcon. Is there an associated detection?</li>
+    <li><strong>Pivot to Identity</strong> — If there is a username, check it in Entra ID</li>
+    <li><strong>Classify</strong> — True Positive, False Positive, or Requires More Investigation</li>
+  </ol>
+
+  <h2>AQL — Ariel Query Language</h2>
+  <p>AQL is QRadar's native query language for searching events, flows and assets directly. Essential for advanced investigations and threat hunting.</p>
+
+  <pre><span class="comment">-- All failed logon events in the last 6 hours</span>
+<span class="keyword">SELECT</span> LOGSOURCENAME(logsourceid), username, sourceip, eventcount, starttime
+<span class="keyword">FROM</span> events
+<span class="keyword">WHERE</span> QIDNAME(qid) <span class="keyword">ILIKE</span> <span class="string">'%failed logon%'</span>
+  <span class="keyword">AND</span> starttime > <span class="keyword">NOW</span>() - 21600000
+<span class="keyword">ORDER BY</span> eventcount <span class="keyword">DESC</span>
+<span class="keyword">LAST</span> 6 <span class="keyword">HOURS</span>
+
+<span class="comment">-- Falcon detections correlated by hostname</span>
+<span class="keyword">SELECT</span> LOGSOURCENAME(logsourceid), hostname, username, category, starttime
+<span class="keyword">FROM</span> events
+<span class="keyword">WHERE</span> logsourcetypename(devicetype) <span class="keyword">ILIKE</span> <span class="string">'%CrowdStrike%'</span>
+  <span class="keyword">AND</span> severity >= 7
+<span class="keyword">LAST</span> 24 <span class="keyword">HOURS</span>
+
+<span class="comment">-- Network communication to external IPs on non-standard ports</span>
+<span class="keyword">SELECT</span> sourceip, destinationip, destinationport, SUM(flowcount) <span class="keyword">AS</span> total
+<span class="keyword">FROM</span> flows
+<span class="keyword">WHERE</span> destinationport <span class="keyword">NOT IN</span> (80, 443, 53, 22, 25, 465, 587)
+  <span class="keyword">AND</span> sourcenetwork = <span class="string">'internal'</span>
+  <span class="keyword">AND</span> destinationnetwork = <span class="string">'external'</span>
+<span class="keyword">GROUP BY</span> sourceip, destinationip, destinationport
+<span class="keyword">ORDER BY</span> total <span class="keyword">DESC</span>
+<span class="keyword">LAST</span> 1 <span class="keyword">HOURS</span></pre>
+
+  <h2>EDR + SIEM Cross-Correlation — Integrated Investigation</h2>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-purple)">Multi-Source Correlation Matrix</div>
+    <table>
+      <thead><tr><th>Artifact</th><th>Falcon</th><th>QRadar</th><th>MDE</th><th>Entra ID</th></tr></thead>
+      <tbody>
+        <tr><td>Malicious process</td><td>✅ Detection + Tree</td><td>✅ Windows Event 4688</td><td>✅ DeviceProcessEvents</td><td>—</td></tr>
+        <tr><td>Credential Dumping</td><td>✅ LSASS access IOA</td><td>✅ Event 4656/4663</td><td>✅ Alerts + KQL</td><td>✅ Risky sign-in</td></tr>
+        <tr><td>Lateral Movement</td><td>✅ RDP/SMB IOA</td><td>✅ NetFlow + Events</td><td>✅ DeviceNetworkEvents</td><td>✅ Sign-in from new host</td></tr>
+        <tr><td>C2 Communication</td><td>✅ DNS/Network IOA</td><td>✅ Flows to external IPs</td><td>✅ DeviceNetworkEvents</td><td>—</td></tr>
+        <tr><td>Account Compromise</td><td>✅ New credential use</td><td>✅ Failed/Success logon</td><td>—</td><td>✅ MFA bypass, Impossible Travel</td></tr>
+        <tr><td>Phishing Entry</td><td>✅ Browser spawning shell</td><td>✅ Mail gateway logs</td><td>✅ EmailEvents</td><td>✅ Token theft indicator</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">✅ Investigation Tip</span>
+    Always pivot by <strong>hostname</strong> and <strong>username</strong> as correlation keys between tools. A complete attack rarely appears in a single tool — the full story lies in the correlation between Falcon (endpoint behavior), QRadar (log correlation), Entra ID (identity) and MDE (network + file events).
+  </div>
+
+  <h2>Study Resources — QRadar &amp; SIEM</h2>
+  <table>
+    <thead><tr><th>Platform</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td>IBM Training</td><td>QRadar SIEM Foundation (free course on IBM Skills)</td></tr>
+      <tr><td>TryHackMe</td><td>Room "SIEM", "Investigating with Splunk" (transferable logic)</td></tr>
+      <tr><td>Let's Defend</td><td>Alert Investigation challenges with real logs</td></tr>
+      <tr><td>YouTube</td><td>Search "QRadar AQL tutorial", "IBM QRadar investigation walkthrough"</td></tr>
+      <tr><td>IBM Docs</td><td>ibm.com/docs/en/qradar-siem — AQL Reference Guide is essential</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== MODULE 3 — ENTRA ID ==================== -->
+<div class="page-break" id="mod3">
+  <div class="module-header">
+    <span class="module-number">Module 3</span>
+    <div class="module-title">Identity — <span>Entra ID (Azure AD)</span></div>
+    <div class="module-desc">Identity investigation: the link between a compromised endpoint and access to data.</div>
+  </div>
+  <span class="level-badge level-intermediate">Intermediate → Advanced</span>
+
+  <h2>Why Identity is Central in Modern IR</h2>
+  <p>In a cloud-first environment, compromised credentials are the most impactful attack vector. After compromising an endpoint, adversaries seek privilege escalation and lateral movement via identity. Entra ID is where that story unfolds.</p>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Log Sources in Entra ID</div>
+      <ul>
+        <li><strong>Sign-in Logs</strong> — Every authentication: user, app, location, MFA status, risk</li>
+        <li><strong>Audit Logs</strong> — Changes: user creation, role assignment, app permissions</li>
+        <li><strong>Identity Protection</strong> — Risky Users, Risky Sign-ins, Risk Detections</li>
+        <li><strong>Conditional Access Logs</strong> — What was allowed/blocked by CA policies</li>
+        <li><strong>Provisioning Logs</strong> — Identity synchronization across systems</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-red)">Account Compromise Indicators</div>
+      <ul>
+        <li><strong>Impossible Travel</strong> — Login in the US and 10 minutes later in Europe</li>
+        <li><strong>Unfamiliar Sign-in Properties</strong> — New device, browser, or location</li>
+        <li><strong>MFA Fatigue</strong> — Multiple denied MFA prompts followed by approval</li>
+        <li><strong>Legacy Protocol Auth</strong> — IMAP/POP/SMTP auth (bypasses MFA)</li>
+        <li><strong>Token Theft</strong> — Refresh token used from a different IP than original</li>
+        <li><strong>Confirmed Risky Sign-in</strong> — Identity Protection with High Risk</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Account Compromise Investigation — Step by Step</h2>
+
+  <div class="roadmap">
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">1. Identify the Suspicious Account</div>
+      <div class="roadmap-desc">Source: Entra ID Identity Protection alert, Falcon detection with credentials, user report. Collect the UPN (user principal name) for pivoting.</div>
+    </div>
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">2. Review Sign-in Logs (last 24–72h)</div>
+      <div class="roadmap-desc">Filter by user. Check: locations, IPs, devices, accessed applications, MFA status, result (Success/Failure/Interrupted), risk level of each sign-in.</div>
+    </div>
+    <div class="roadmap-item intermediate">
+      <div class="roadmap-title">3. Check Audit Logs</div>
+      <div class="roadmap-desc">Were there changes made by the account or to the account? MFA method addition, password change, app permission grant, inbox rule creation in Exchange?</div>
+    </div>
+    <div class="roadmap-item intermediate">
+      <div class="roadmap-title">4. Correlate with Endpoint (Falcon/MDE)</div>
+      <div class="roadmap-desc">Does the user have associated detections? Was there endpoint access before the suspicious login? Was the endpoint the credential theft vector?</div>
+    </div>
+    <div class="roadmap-item advanced">
+      <div class="roadmap-title">5. Check Authorized OAuth Applications</div>
+      <div class="roadmap-desc">Consent phishing may have granted access to a malicious app. Review enterprise applications with access to the account. Focus on Mail.Read, Files.ReadWrite, Contacts.Read permissions.</div>
+    </div>
+    <div class="roadmap-item advanced">
+      <div class="roadmap-title">6. Containment Actions (Suggest/Execute)</div>
+      <div class="roadmap-desc">Revoke active sessions (Revoke-AzureADUserAllRefreshToken), reset password, temporarily disable account, block via Conditional Access, remove suspicious OAuth apps.</div>
+    </div>
+  </div>
+
+  <h3>PowerShell / Graph API Commands for Investigation</h3>
+  <pre><span class="comment"># Check active sessions for a user</span>
+<span class="keyword">Get-AzureADUser</span> -<span class="var">ObjectId</span> <span class="string">"user@company.com"</span> | <span class="keyword">Select</span> AccountEnabled, LastDirSyncTime
+
+<span class="comment"># Revoke all refresh tokens for the user</span>
+<span class="keyword">Revoke-AzureADUserAllRefreshToken</span> -<span class="var">ObjectId</span> <span class="string">"user@company.com"</span>
+
+<span class="comment"># List members of privileged group (e.g. Global Admin)</span>
+<span class="keyword">Get-AzureADGroupMember</span> -<span class="var">ObjectId</span> (
+  <span class="keyword">Get-AzureADGroup</span> -<span class="var">Filter</span> <span class="string">"DisplayName eq 'Global Administrators'"</span>
+).ObjectId
+
+<span class="comment"># Via Microsoft Graph — User sign-in logs (last 24h)</span>
+<span class="keyword">GET</span> https://graph.microsoft.com/v1.0/auditLogs/signIns?$filter=
+  userPrincipalName eq <span class="string">'user@company.com'</span>
+  and createdDateTime ge <span class="string">'2025-01-01T00:00:00Z'</span></pre>
+
+  <h2>Conditional Access as a Containment Tool</h2>
+  <div class="card">
+    <div class="card-title" style="color:var(--accent-orange)">Relevant Policies for IR</div>
+    <div class="cols-2">
+      <ul>
+        <li>Block Legacy Authentication — eliminates MFA bypasses</li>
+        <li>Require MFA for All Users — minimum baseline protection</li>
+        <li>Block access from risky locations — geofencing when needed</li>
+        <li>Require Compliant Device — Intune integration</li>
+      </ul>
+      <ul>
+        <li>Sign-in Risk Policy — blocks or requires MFA on High-risk sign-ins</li>
+        <li>User Risk Policy — forces password reset on compromised users</li>
+        <li>Session Controls — re-auth frequency, disable persistent browser session</li>
+        <li>Named Locations — whitelist of corporate IP ranges</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-expert">
+    <span class="callout-icon">🟣 Expert Track</span>
+    Study the <strong>Microsoft Entra Workbook</strong> in Azure Monitor for advanced sign-in pattern visualizations. Use <strong>Microsoft Sentinel</strong> (if available) for automatic correlation of Entra ID + MDE + Defender for Office. Master the <strong>Microsoft Graph API</strong> for automated identity investigations.
+  </div>
+</div>
+
+<!-- ==================== MODULE 4 — EMAIL ==================== -->
+<div class="page-break" id="mod4">
+  <div class="module-header">
+    <span class="module-number">Module 4</span>
+    <div class="module-title">Email — <span>Security Investigation</span></div>
+    <div class="module-desc">Phishing, BEC and email threat analysis within the Microsoft 365 ecosystem.</div>
+  </div>
+  <span class="level-badge level-intermediate">Intermediate</span>
+
+  <h2>Email Threats Relevant to CSIRT</h2>
+  <div class="phase-grid">
+    <div class="phase-card ph-detect">
+      <div class="phase-card-title">🎣 Phishing</div>
+      <ul>
+        <li>Malicious link to credential harvester</li>
+        <li>Attachment with macro/dropper</li>
+        <li>QR Code phishing (Quishing)</li>
+        <li>Targeted spear phishing</li>
+      </ul>
+    </div>
+    <div class="phase-card ph-contain">
+      <div class="phase-card-title">💼 BEC — Business Email Compromise</div>
+      <ul>
+        <li>Executive impersonation (CEO Fraud)</li>
+        <li>Hijacking of legitimate email threads</li>
+        <li>Payment redirection</li>
+        <li>Inbox rules created to exfiltrate data</li>
+      </ul>
+    </div>
+    <div class="phase-card ph-prep">
+      <div class="phase-card-title">🦠 Malware Delivery</div>
+      <ul>
+        <li>ISO/ZIP with LNK file (SmartScreen bypass)</li>
+        <li>HTML Smuggling</li>
+        <li>Office document with malicious macro</li>
+        <li>PDF with link to dropper</li>
+      </ul>
+    </div>
+    <div class="phase-card ph-post">
+      <div class="phase-card-title">🔑 Credential Phishing</div>
+      <ul>
+        <li>Fake Microsoft login page</li>
+        <li>AiTM (Adversary-in-the-Middle) phishing</li>
+        <li>OAuth Consent Phishing</li>
+        <li>EvilProxy, Evilginx2 frameworks</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Email Header Analysis</h2>
+  <p>Headers reveal the real path of the email and allow identification of spoofing, compromised servers and the true origin of the attacker.</p>
+
+  <div class="card">
+    <div class="card-title" style="color:var(--accent-cyan)">Critical Header Fields</div>
+    <table>
+      <thead><tr><th>Field</th><th>What to Check</th><th>Red Flag</th></tr></thead>
+      <tbody>
+        <tr><td><code>From:</code></td><td>Display name vs. actual address</td><td>Display name "CEO" but different domain</td></tr>
+        <tr><td><code>Reply-To:</code></td><td>Where replies will go</td><td>Different from From: = BEC indicator</td></tr>
+        <tr><td><code>Received:</code></td><td>Delivery path (read bottom-up)</td><td>Servers from unexpected countries</td></tr>
+        <tr><td><code>SPF</code></td><td>Server authorized to send for the domain</td><td>SPF Fail/SoftFail</td></tr>
+        <tr><td><code>DKIM</code></td><td>Cryptographic signature of content</td><td>DKIM None/Fail = content altered or domain not configured</td></tr>
+        <tr><td><code>DMARC</code></td><td>Domain authentication policy</td><td>DMARC Fail = unauthenticated email</td></tr>
+        <tr><td><code>X-Originating-IP</code></td><td>Real sending IP in some systems</td><td>VPN/Proxy/TOR IP address</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Microsoft Defender for Office 365 (MDO)</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Investigation Tools</div>
+      <ul>
+        <li><strong>Threat Explorer</strong> — Search emails by sender, hash, URL, recipient</li>
+        <li><strong>Email Entity Page</strong> — Full email analysis: headers, attachments, URLs, delivery action</li>
+        <li><strong>Campaign Views</strong> — Groups phishing attacks into campaigns</li>
+        <li><strong>Quarantine</strong> — Blocked emails for review and release</li>
+        <li><strong>Attack Simulator</strong> — Phishing simulation for training</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-orange)">Response Actions</div>
+      <ul>
+        <li><strong>Soft Delete</strong> — Moves email to user's deleted items folder</li>
+        <li><strong>Hard Delete</strong> — Permanently removes (requires permission)</li>
+        <li><strong>Move to Junk</strong> — Moves to user's spam folder</li>
+        <li><strong>Block Sender</strong> — Adds to tenant block list</li>
+        <li><strong>Purge from Quarantine</strong> — Removes quarantined email</li>
+        <li><strong>URL Detonation</strong> — Sandbox analysis of URL/attachment</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>KQL — Advanced Hunting for Email (MDE/Sentinel)</h3>
+  <pre><span class="comment">// Emails with external links received in the last 24h by specific user</span>
+<span class="keyword">EmailUrlInfo</span>
+| <span class="keyword">join kind=inner</span> (
+    <span class="keyword">EmailEvents</span>
+    | <span class="keyword">where</span> RecipientEmailAddress == <span class="string">"user@company.com"</span>
+    | <span class="keyword">where</span> Timestamp > ago(24h)
+) <span class="keyword">on</span> NetworkMessageId
+| <span class="keyword">project</span> Timestamp, SenderFromAddress, Subject, Url, UrlDomain, ThreatTypes
+
+<span class="comment">// Recently created inbox rules (BEC/persistence indicator)</span>
+<span class="keyword">CloudAppEvents</span>
+| <span class="keyword">where</span> ActionType == <span class="string">"New-InboxRule"</span>
+| <span class="keyword">where</span> Timestamp > ago(7d)
+| <span class="keyword">project</span> Timestamp, AccountDisplayName, IPAddress, RawEventData</pre>
+
+  <div class="callout callout-warn">
+    <span class="callout-icon">⚠️ Critical BEC Indicator</span>
+    Inbox rules that redirect, delete or hide emails from specific senders (e.g., keywords like "invoice", "payment", "bank") are a strong indicator of active BEC. Check immediately in the Exchange Admin Center and via <code>Get-InboxRule -Mailbox user@company.com</code>.
+  </div>
+
+  <h2>Study Resources — Email Security</h2>
+  <table>
+    <thead><tr><th>Platform</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td>Let's Defend</td><td>Phishing Analysis Path — real email analysis with guided steps</td></tr>
+      <tr><td>TryHackMe</td><td>"Phishing Analysis Fundamentals", "Phishing Emails" rooms</td></tr>
+      <tr><td>Tools</td><td>MXToolbox (SPF/DKIM/DMARC check), Google Admin Toolbox, mail-header.org</td></tr>
+      <tr><td>Microsoft Docs</td><td>learn.microsoft.com — "Investigate malicious email" official walkthrough</td></tr>
+      <tr><td>YouTube</td><td>Search "AiTM phishing investigation", "BEC investigation M365"</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== MODULE 5 — IR LIFECYCLE ==================== -->
+<div class="page-break" id="mod5">
+  <div class="module-header">
+    <span class="module-number">Module 5</span>
+    <div class="module-title">IR Lifecycle — <span>NIST SP 800-61</span></div>
+    <div class="module-desc">The complete Incident Response cycle: from the 4 NIST phases to the final report.</div>
+  </div>
+  <span class="level-badge level-advanced">Advanced</span>
+
+  <h2>NIST SP 800-61 Rev.2 — Overview</h2>
+
+  <div class="phase-grid">
+    <div class="phase-card ph-prep">
+      <div class="phase-card-title">📋 Phase 1 — Preparation</div>
+      <ul>
+        <li>Policies and procedures defined</li>
+        <li>Tools and access configured</li>
+        <li>Playbooks and runbooks created</li>
+        <li>Training and exercises (tabletop)</li>
+        <li>Communication and escalation defined</li>
+      </ul>
+    </div>
+    <div class="phase-card ph-detect">
+      <div class="phase-card-title">🔍 Phase 2 — Detection &amp; Analysis</div>
+      <ul>
+        <li>Alert triage (EDR, SIEM, Email)</li>
+        <li>Evidence correlation</li>
+        <li>Severity classification</li>
+        <li>Incident scope defined</li>
+        <li>Attack timeline constructed</li>
+      </ul>
+    </div>
+    <div class="phase-card ph-contain">
+      <div class="phase-card-title">🛡️ Phase 3 — Containment, Eradication &amp; Recovery</div>
+      <ul>
+        <li>Endpoint isolation (RTR Contain)</li>
+        <li>Compromised account blocking</li>
+        <li>Malware and persistence removal</li>
+        <li>Reimaging or backup restoration</li>
+        <li>Post-recovery monitoring</li>
+      </ul>
+    </div>
+    <div class="phase-card ph-post">
+      <div class="phase-card-title">📝 Phase 4 — Post-Incident Activity</div>
+      <ul>
+        <li>Lessons Learned report</li>
+        <li>Detection improvements (tuning)</li>
+        <li>Playbook updates</li>
+        <li>Incident metrics and KPIs</li>
+        <li>Stakeholder communication</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Phase 1 — Preparation</h2>
+  <p>The preparation phase is continuous and determines the efficiency of all other phases. A poorly prepared team takes longer to detect, analyze and respond.</p>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-green)">Preparation Checklist — CSIRT</div>
+      <ul class="checklist">
+        <li>EDR (Falcon) deployed with &gt;95% endpoint coverage</li>
+        <li>SIEM (QRadar) receiving critical logs from all sources</li>
+        <li>Entra ID with Identity Protection enabled</li>
+        <li>MFA enabled for all users</li>
+        <li>Conditional Access policies active</li>
+        <li>Asset inventory up to date (CMDB)</li>
+        <li>Escalation contact list updated</li>
+        <li>Playbooks documented and accessible</li>
+        <li>RTR access tested and working</li>
+        <li>Tabletop exercises conducted in the last 6 months</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Tools the Analyst Must Have Ready</div>
+      <ul>
+        <li>CrowdStrike Falcon access (Detections + RTR)</li>
+        <li>QRadar access (Offenses + AQL)</li>
+        <li>Entra ID / Azure Portal access</li>
+        <li>MDE / Microsoft 365 Defender Portal access</li>
+        <li>Exchange Admin Center access</li>
+        <li>VirusTotal, AnyRun, Hybrid Analysis (threat intel)</li>
+        <li>MXToolbox (email header analysis)</li>
+        <li>MITRE ATT&amp;CK Navigator (TTP mapping)</li>
+        <li>Incident report template ready</li>
+        <li>Incident communication channel (Slack/Teams)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Phase 2 — Detection &amp; Analysis</h2>
+
+  <h3>Incident Severity Classification</h3>
+  <table>
+    <thead><tr><th>Severity</th><th>Criteria</th><th>Response SLA</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--accent-red)">CRITICAL (P1)</strong></td>
+        <td>Severe impact to critical systems, sensitive data, operations halted</td>
+        <td>15 min acknowledge, immediate response</td>
+        <td>Ransomware in production, active exfiltration, privileged account compromise</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-orange)">HIGH (P2)</strong></td>
+        <td>Confirmed compromise, partial impact, threat still active</td>
+        <td>30 min acknowledge</td>
+        <td>Confirmed malware on endpoint, credential dumping, C2 communication</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-yellow)">MEDIUM (P3)</strong></td>
+        <td>Suspicious activity, possible compromise, investigation required</td>
+        <td>2h acknowledge</td>
+        <td>Phishing clicked without payload execution, sign-in anomaly, recon detected</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-green)">LOW (P4)</strong></td>
+        <td>Low-risk activity, likely FP, informational record</td>
+        <td>8h acknowledge</td>
+        <td>External port scan, internal tool FP, policy violation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Building the Attack Timeline</h3>
+  <p>The timeline is the central artifact of the investigation. It chronologically organizes all adversary actions and forms the basis of the final report.</p>
+
+  <div class="card">
+    <div class="card-title" style="color:var(--accent-cyan)">Timeline Template</div>
+    <table>
+      <thead><tr><th>Timestamp (UTC)</th><th>Source</th><th>Host/User</th><th>Event</th><th>MITRE TTP</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>2025-01-15 08:32</td><td>MDO</td><td>user@corp</td><td>Phishing email received with malicious link</td><td>T1566.001</td><td>MessageID: xxx</td></tr>
+        <tr><td>2025-01-15 08:45</td><td>Falcon</td><td>WKST-001</td><td>Browser spawned PowerShell with -EncodedCommand</td><td>T1059.001</td><td>Detection ID: yyy</td></tr>
+        <tr><td>2025-01-15 08:46</td><td>QRadar</td><td>WKST-001</td><td>Outbound connection to 185.x.x.x:443</td><td>T1071.001</td><td>Flow ID: zzz</td></tr>
+        <tr><td>2025-01-15 08:52</td><td>Entra ID</td><td>user@corp</td><td>Login from unknown IP (185.x.x.x) — MFA bypass</td><td>T1078</td><td>Sign-in Log ID</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Phase 3 — Containment, Eradication &amp; Recovery</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-orange)">Containment — Immediate Actions</div>
+      <ul>
+        <li><strong>Endpoint:</strong> Isolate host via RTR Contain in Falcon</li>
+        <li><strong>Account:</strong> Disable account in Entra ID, revoke tokens</li>
+        <li><strong>Email:</strong> Remove malicious emails (Threat Explorer)</li>
+        <li><strong>Network:</strong> Block C2 IPs/domains on firewall/proxy</li>
+        <li><strong>OAuth Apps:</strong> Revoke authorized malicious applications</li>
+        <li><strong>Credentials:</strong> Reset passwords on affected accounts</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-red)">Eradication — Full Cleanup</div>
+      <ul>
+        <li>Remove malware and artifacts (via RTR or reimaging)</li>
+        <li>Eliminate persistence: scheduled tasks, registry keys, WMI subscriptions, startup entries</li>
+        <li>Remove backdoor accounts created by the adversary</li>
+        <li>Revert configuration changes (GPO, Conditional Access)</li>
+        <li>Check other hosts with the same IOC/behavior</li>
+        <li>Confirm all re-entry vectors are closed</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card avoid-break" style="margin-top:3mm;">
+    <div class="card-title" style="color:var(--accent-green)">Recovery — Criteria for Return to Operations</div>
+    <div class="cols-2">
+      <ul>
+        <li>Host reimaged or malware removed and verified</li>
+        <li>Account with new password + MFA verified</li>
+        <li>Intensified monitoring for 72h post-recovery</li>
+        <li>Patches applied for exploited vulnerability</li>
+      </ul>
+      <ul>
+        <li>Clean backup verified (prior to infection)</li>
+        <li>Stakeholders notified of return to operation</li>
+        <li>Recovery process documentation recorded</li>
+        <li>No evidence of reinfection in first 24h</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Phase 4 — Post-Incident Activity</h2>
+  <p>The post-incident phase is where team maturity truly consolidates. The Lessons Learned report transforms every incident into systemic improvement.</p>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">📄 LESSONS LEARNED REPORT STRUCTURE</div>
+    <ol style="font-size:8.5pt;line-height:2.2;">
+      <li><strong>Executive Summary</strong> — What happened, impact and resolution (for management, non-technical)</li>
+      <li><strong>Incident Timeline</strong> — Full chronology with sources and evidence</li>
+      <li><strong>Root Cause Analysis (RCA)</strong> — Why did the incident occur? What was the initial vector?</li>
+      <li><strong>What Went Well</strong> — Detections that worked, correct actions taken</li>
+      <li><strong>Areas for Improvement</strong> — Detection gaps, delays, process failures</li>
+      <li><strong>Indicators of Compromise (IOCs)</strong> — Hashes, IPs, domains, created rules</li>
+      <li><strong>Improvement Action Items</strong> — With assigned owner and defined deadline</li>
+      <li><strong>Incident Metrics</strong> — MTTD, MTTR, number of affected systems</li>
+    </ol>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">✅ Lessons Learned Culture</span>
+    The goal of Lessons Learned is NOT to assign blame. It is a systemic improvement exercise. Every identified detection gap becomes a Detection Engineering item. Every process failure becomes a playbook update. Every recurring FP becomes a tuning suggestion.
+  </div>
+</div>
+
+<!-- ==================== MODULE 6 — DETECTION ENGINEERING ==================== -->
+<div class="page-break" id="mod6">
+  <div class="module-header">
+    <span class="module-number">Module 6</span>
+    <div class="module-title"><span>Detection Engineering</span></div>
+    <div class="module-desc">From observing FPs and TPs to building high-quality detections. The analyst as an improvement agent.</div>
+  </div>
+  <span class="level-badge level-advanced">Advanced → Expert</span>
+
+  <h2>What is Detection Engineering</h2>
+  <p>Detection Engineering is the discipline of designing, implementing, testing and maintaining detection rules and logic that identify malicious behaviors with high fidelity — maximizing True Positives and minimizing False Positives.</p>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">🎯 PYRAMID OF PAIN (David Bianco)</div>
+    <div style="font-size:8.5pt;line-height:2;">
+      <strong style="color:var(--accent-red)">TTPs</strong> — Hardest for the adversary to change. Most valuable and durable detection.<br>
+      <strong style="color:var(--accent-orange)">Tools</strong> — Specific tools the adversary uses (e.g., Cobalt Strike, Mimikatz)<br>
+      <strong style="color:var(--accent-yellow)">Network/Host Artifacts</strong> — User-agents, registry keys, specific file paths<br>
+      <strong style="color:var(--accent-cyan)">Domains</strong> — C2 domains (adversary can register new ones easily)<br>
+      <strong style="color:var(--accent-blue)">IP Addresses</strong> — Easy to change. Low long-term detection value.<br>
+      <strong style="color:var(--accent-green)">Hash Values</strong> — Trivial to change (1 byte = new hash). Lowest persistence value.
+    </div>
+    <div style="font-size:8pt;color:var(--text-muted);margin-top:2mm;">→ Invest time in TTP and behavior-based detections. Hash/IP IOCs are useful but short-lived.</div>
+  </div>
+
+  <h2>Custom IOA Rules in CrowdStrike Falcon</h2>
+  <p>Custom IOAs allow creating behavior-based detection rules specific to the environment. They are the primary tool for reducing FPs from internal tools and capturing behavior specific to adversaries relevant to the business.</p>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Custom IOA Types</div>
+      <ul>
+        <li><strong>Process Creation</strong> — Based on created process + parameters</li>
+        <li><strong>Network Connection</strong> — Based on network destination + process</li>
+        <li><strong>File Creation</strong> — Based on file creation in a specific location</li>
+        <li><strong>Registry Operation</strong> — Specific registry key modification</li>
+        <li><strong>Service Creation</strong> — New service with suspicious characteristics</li>
+        <li><strong>DNS Request</strong> — Domain resolution by specific process</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-orange)">Anatomy of a Custom IOA</div>
+      <ul>
+        <li><strong>Rule Name</strong> — Descriptive (e.g., "PowerShell Encoded Command from Office")</li>
+        <li><strong>Description</strong> — What it detects and why it is suspicious</li>
+        <li><strong>Severity</strong> — Critical, High, Medium, Low</li>
+        <li><strong>Action</strong> — Detect Only, Prevent (Kill Process + Quarantine)</li>
+        <li><strong>Scope</strong> — Applied Prevention Policy</li>
+        <li><strong>Pattern</strong> — Regular expression or logical condition</li>
+        <li><strong>MITRE Tactic/Technique</strong> — Mandatory mapping</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Custom IOA Examples — Real-World Scenarios</h3>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-purple)">Example 1: Detect PowerShell with EncodedCommand spawned from email/browser processes</div>
+    <pre><span class="comment"># Process: powershell.exe</span>
+<span class="comment"># Parent process: outlook.exe OR chrome.exe OR msedge.exe OR winword.exe</span>
+<span class="comment"># Command line contains: -EncodedCommand OR -enc OR -e (followed by Base64 string)</span>
+
+ImageFileName: <span class="string">.*\\powershell\.exe$</span>
+CommandLine: <span class="string">.*(-[Ee][Nn][Cc][Oo][Dd][Ee][Dd]|-[Ee][Nn][Cc]\s|-[Ee]\s).*</span>
+ParentImageFileName: <span class="string">.*(outlook|chrome|msedge|winword|excel|powerpnt)\.exe$</span>
+
+<span class="comment"># MITRE: T1059.001 (PowerShell) + T1566 (Phishing) — Severity: HIGH</span></pre>
+  </div>
+
+  <div class="card avoid-break" style="margin-top:2mm;">
+    <div class="card-title" style="color:var(--accent-cyan)">Example 2: Exception for Validar.exe (Internal Tool)</div>
+    <pre><span class="comment"># To create a scoped EXCEPTION in Falcon:</span>
+<span class="comment"># Detection Exclusion — based on MULTIPLE criteria to be surgical</span>
+
+ImageFileName: <span class="string">.*\\Validar\.exe$</span>
+SHA256Hash: <span class="string">&lt;hash_of_legitimate_binary&gt;</span>       <span class="comment"># CRITICAL: always include hash</span>
+ImageFilePath: <span class="string">C:\\Tools\\Validar\\</span>             <span class="comment"># expected path</span>
+UserName: <span class="string">(service_account|admin_tools)</span>     <span class="comment"># expected account</span>
+
+<span class="comment"># Never: exclusion by process name alone without hash and path</span>
+<span class="comment"># This allows malware renamed as Validar.exe to go undetected</span></pre>
+  </div>
+
+  <h2>Managing Suppressions and Exclusions</h2>
+
+  <table>
+    <thead><tr><th>Type</th><th>When to Use</th><th>Risk</th><th>Best Practices</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Detection Exclusion</strong></td>
+        <td>Confirmed FP from legitimate internal tool</td>
+        <td>Medium — may blind the EDR</td>
+        <td>Use hash + path + account. Review periodically.</td>
+      </tr>
+      <tr>
+        <td><strong>Machine Learning Exclusion</strong></td>
+        <td>Legitimate binary flagged by Falcon ML</td>
+        <td>High — disables ML for that binary</td>
+        <td>Minimum scope. Document justification. Sign the binary.</td>
+      </tr>
+      <tr>
+        <td><strong>IOA Exclusion</strong></td>
+        <td>Benign behavior triggering a specific IOA rule</td>
+        <td>High — disables behavioral rule</td>
+        <td>Prefer Custom IOA with additional condition over total exclusion.</td>
+      </tr>
+      <tr>
+        <td><strong>Indicator (IOC) Block/Allow</strong></td>
+        <td>Allow internal tool hash; block malware hash</td>
+        <td>Low if based on hash + path</td>
+        <td>Always use SHA256. Never allow by filename only.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Detection Engineering Pipeline</h2>
+
+  <div class="roadmap">
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">1. OBSERVE — Identify behavior or gap</div>
+      <div class="roadmap-desc">Sources: recurring FP, threat intel TTP, red team exercise, incident analysis. Document the behavior with concrete evidence (logs, screenshots, process tree).</div>
+    </div>
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">2. RESEARCH — Map to MITRE ATT&CK</div>
+      <div class="roadmap-desc">Identify the technique and sub-technique. Consult threat intel blogs (CrowdStrike Intel, Mandiant, Microsoft MSTIC) for known variations of the behavior.</div>
+    </div>
+    <div class="roadmap-item intermediate">
+      <div class="roadmap-title">3. DESIGN — Build the detection logic</div>
+      <div class="roadmap-desc">Define conditions: process, parameters, parent, network, file, registry. Be specific enough to avoid FPs, yet generic enough to cover attack variations.</div>
+    </div>
+    <div class="roadmap-item intermediate">
+      <div class="roadmap-title">4. TEST — Validate in a test environment</div>
+      <div class="roadmap-desc">Execute the behavior in a lab or test endpoint. Confirm it fires correctly. Test variations to check coverage. Simulate benign activity to check FP rate.</div>
+    </div>
+    <div class="roadmap-item advanced">
+      <div class="roadmap-title">5. DEPLOY — Implement in production</div>
+      <div class="roadmap-desc">Deploy with appropriate severity. Start in "Detect Only" before "Prevent". Monitor alert volume in the first 48h. Adjust if necessary.</div>
+    </div>
+    <div class="roadmap-item advanced">
+      <div class="roadmap-title">6. TUNE — Continuously refine</div>
+      <div class="roadmap-desc">Analyze generated alerts. Add surgical exceptions for legitimate FPs. Adjust severity if needed. Document all changes with justification and date.</div>
+    </div>
+    <div class="roadmap-item expert">
+      <div class="roadmap-title">7. MEASURE — Measure effectiveness</div>
+      <div class="roadmap-desc">Track TP rate, FP rate and MITRE ATT&CK coverage. Use ATT&CK Navigator to visualize coverage gaps. Present metrics in team maturity reviews.</div>
+    </div>
+  </div>
+
+  <div class="callout callout-expert">
+    <span class="callout-icon">🟣 Expert: Sigma Rules</span>
+    <strong>Sigma</strong> is the platform-agnostic format for writing detection rules. A Sigma rule can be converted to QRadar AQL, KQL, Splunk SPL, ElasticSearch, and more. Learn Sigma to write portable detections and contribute to the community. Repository: github.com/SigmaHQ/sigma. Conversion tool: sigmac / pySigma. Converter UI: uncoder.io.
+  </div>
+</div>
+
+<!-- ==================== MODULE 7 — PLAYBOOKS ==================== -->
+<div class="page-break" id="mod7">
+  <div class="module-header">
+    <span class="module-number">Module 7</span>
+    <div class="module-title"><span>Playbooks, Runbooks</span> &amp; Lessons Learned</div>
+    <div class="module-desc">Transforming operational experience into documented knowledge and scalable processes.</div>
+  </div>
+  <span class="level-badge level-advanced">Advanced</span>
+
+  <h2>Playbook vs. Runbook — Key Difference</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-blue)">Playbook</div>
+      <p style="font-size:8.5pt;">A <strong>strategic and process</strong> document. Defines decision flows, escalation, communication and triage criteria for a specific type of incident. Answers <strong>"WHAT TO DO and WHEN"</strong>.</p>
+      <ul>
+        <li>Scenario-oriented (e.g., Ransomware Playbook, Phishing Playbook)</li>
+        <li>Contains decision flowcharts</li>
+        <li>Defines roles and responsibilities</li>
+        <li>Includes escalation criteria and severity thresholds</li>
+        <li>Used by analysts of all tiers</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-cyan)">Runbook</div>
+      <p style="font-size:8.5pt;">A <strong>tactical and operational</strong> document. Series of specific technical steps to perform an action or investigation. Answers <strong>"HOW TO DO IT"</strong>.</p>
+      <ul>
+        <li>Action-oriented (e.g., "How to contain a host in Falcon", "How to investigate a suspicious sign-in in Entra ID")</li>
+        <li>Contains commands, screenshots, specific configurations</li>
+        <li>Can be executed by a less experienced analyst</li>
+        <li>Tied to specific tools</li>
+        <li>Updated with every tool/process change</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>IR Playbook Structure — Template</h2>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-orange)">PLAYBOOK: Compromised Endpoint (Malware / Ransomware)</div>
+    <div style="font-size:8.5pt;line-height:2;">
+      <strong style="color:var(--accent-blue)">1. OBJECTIVE</strong><br>
+      Define the response process for confirmed malware detections on corporate endpoints, from the initial alert through recovery and reporting.<br><br>
+
+      <strong style="color:var(--accent-blue)">2. SCOPE</strong><br>
+      Applicable to: Windows workstations, Windows servers, endpoints with Falcon Sensor installed.<br>
+      Tools: CrowdStrike Falcon, MDE, QRadar, Entra ID.<br><br>
+
+      <strong style="color:var(--accent-blue)">3. ROLES AND RESPONSIBILITIES</strong><br>
+      • Tier I/II Analyst: initial triage, documentation, escalation<br>
+      • Tier III Analyst: deep analysis, containment, eradication<br>
+      • IT/Infrastructure: support for reimaging, backup restoration<br>
+      • CISO/Management: notification for P1/P2, communication with regulators<br><br>
+
+      <strong style="color:var(--accent-blue)">4. DECISION FLOW</strong><br>
+      Detection received → Triage (FP?) → Not a FP → Severity? → P1/P2: Contain immediately →
+      Eradication → Recovery → Lessons Learned<br>
+      ↓ P3/P4: Investigate → Confirm scope → Remediate → Document<br><br>
+
+      <strong style="color:var(--accent-blue)">5. ESCALATION CRITERIA</strong><br>
+      • Escalate to P1 if: Ransomware behavior, confirmed lateral movement, sensitive data exfiltrated<br>
+      • Escalate to management if: Critical server affected, more than 5 hosts compromised, possible customer data exposure<br><br>
+
+      <strong style="color:var(--accent-blue)">6. RUNBOOK REFERENCES</strong><br>
+      • RB-001: How to contain a host in Falcon (RTR Contain)<br>
+      • RB-002: How to investigate the Process Tree in Falcon<br>
+      • RB-003: How to revoke sessions in Entra ID<br>
+      • RB-004: How to hunt for IOCs in QRadar (AQL)<br>
+    </div>
+  </div>
+
+  <h2>Operational Runbook Structure — Template</h2>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-green)">RUNBOOK RB-001: Host Containment via CrowdStrike Falcon RTR</div>
+    <div style="font-size:8.5pt;line-height:1.8;">
+      <strong>PRE-REQUISITES:</strong> Access to Falcon Console with RTR Contain permission. Approval from senior analyst or shift lead for critical hosts.<br><br>
+      <strong>STEP 1:</strong> Access the Falcon Console → Investigate → Hosts. Search by hostname or device IP address.<br>
+      <strong>STEP 2:</strong> On the host page, verify: Sensor version, Last Seen, Detection count. Confirm it is the correct host (compare with CMDB).<br>
+      <strong>STEP 3:</strong> Click "Contain Host". A confirmation window will appear. Read the warning — containment isolates the host from the network but maintains the Falcon Cloud connection.<br>
+      <strong>STEP 4:</strong> Confirm containment. Status will change to "Contained" within 30 seconds.<br>
+      <strong>STEP 5:</strong> Document in the ticket: date/time of containment, justification (TTP, severity), analyst who executed.<br>
+      <strong>STEP 6:</strong> Notify the asset owner and IT team about the containment.<br>
+      <strong>STEP 7 (Post-investigation):</strong> To release: "Lift Containment" after confirming full eradication.<br><br>
+      <strong style="color:var(--accent-red)">WARNING:</strong> Do NOT contain without approval: production servers, domain controllers, active backup servers, OT/ICS assets. In these cases, alternative network containment must be coordinated with Infrastructure.
+    </div>
+  </div>
+
+  <h2>Full Lessons Learned Report Template</h2>
+
+  <div class="card avoid-break">
+    <div class="card-title" style="color:var(--accent-purple)">LESSONS LEARNED REPORT</div>
+    <table style="font-size:8pt;">
+      <tbody>
+        <tr><td style="width:35%;font-weight:700;color:var(--accent-blue)">Incident ID</td><td>INC-2025-XXXX</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">Incident Date</td><td>DD/MM/YYYY HH:MM UTC</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">Report Date</td><td>DD/MM/YYYY</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">Lead Analyst</td><td>Name / Tier III</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">Severity</td><td>P1 / P2 / P3 / P4</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">Incident Type</td><td>Malware / Phishing / BEC / Account Compromise / Insider / Other</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">Affected Systems</td><td>Hostnames, accounts, applications</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">MTTD</td><td>Time between attack start and first detection</td></tr>
+        <tr><td style="font-weight:700;color:var(--accent-blue)">MTTR</td><td>Time between first detection and containment/resolution</td></tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:3mm;font-size:8.5pt;">
+      <strong style="color:var(--accent-yellow)">EXECUTIVE SUMMARY (3–5 lines, non-technical)</strong><br>
+      <span style="color:var(--text-muted)">Describe what happened, potential impact and how it was resolved. Written for management consumption.</span><br><br>
+
+      <strong style="color:var(--accent-yellow)">INCIDENT TIMELINE</strong><br>
+      <span style="color:var(--text-muted)">Chronological table with: Timestamp (UTC) | Source | Host/User | Event | MITRE TTP | Evidence</span><br><br>
+
+      <strong style="color:var(--accent-yellow)">ROOT CAUSE ANALYSIS (RCA)</strong><br>
+      <span style="color:var(--text-muted)">What was the entry vector? Why did the threat succeed to the extent it did? Use "5 Whys" if needed.</span><br><br>
+
+      <strong style="color:var(--accent-green)">WHAT WENT WELL</strong><br>
+      <span style="color:var(--text-muted)">Detections that operated correctly, fast actions taken, efficient communication, playbooks that guided well.</span><br><br>
+
+      <strong style="color:var(--accent-red)">IDENTIFIED GAPS</strong><br>
+      <span style="color:var(--text-muted)">What failed, was delayed or not covered? Gaps in detection, process or tooling.</span><br><br>
+
+      <strong style="color:var(--accent-cyan)">EXTRACTED IOCs</strong><br>
+      <span style="color:var(--text-muted)">SHA256 hashes, IPs, domains, URLs, email senders, specific techniques used — for SIEM/EDR enrichment.</span><br><br>
+
+      <strong style="color:var(--accent-orange)">ACTION ITEMS — IMPROVEMENTS</strong>
+      <table style="margin-top:1mm;">
+        <thead><tr><th>#</th><th>Action</th><th>Type</th><th>Owner</th><th>Due Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Create Custom IOA for technique X in Falcon</td><td>Detection Eng.</td><td>Analyst / DE Team</td><td>30 days</td><td>Open</td></tr>
+          <tr><td>2</td><td>Create exception for Validar.exe with hash + path</td><td>Tuning</td><td>Analyst / DE Team</td><td>7 days</td><td>Open</td></tr>
+          <tr><td>3</td><td>Update Phishing Playbook with new AiTM technique</td><td>Documentation</td><td>Tier III Analyst</td><td>15 days</td><td>Open</td></tr>
+          <tr><td>4</td><td>Enable Identity Protection — User Risk Policy</td><td>Hardening</td><td>Identity Team</td><td>30 days</td><td>Open</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout callout-tip">
+    <span class="callout-icon">✅ Documentation Best Practices</span>
+    Document the incident <strong>during</strong> the investigation, not only at the end. Use UTC timestamps for everything. Save screenshots of original detections — they can be deleted or modified. Keep an "investigation journal" during the incident (a simple .txt file with timestamps) and formalize later.
+  </div>
+
+  <h2>Study Resources — Playbooks &amp; Processes</h2>
+  <table>
+    <thead><tr><th>Resource</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td>NIST SP 800-61 Rev.2</td><td>Official document — mandatory reading. Free at nvlpubs.nist.gov</td></tr>
+      <tr><td>IR Playbooks (GitHub)</td><td>github.com/certsocietegenerale/IRM — ready-to-adapt templates</td></tr>
+      <tr><td>CISA Playbooks</td><td>cisa.gov — official US government Ransomware, Phishing playbooks</td></tr>
+      <tr><td>YouTube</td><td>Search "incident response tabletop exercise walkthrough", "CSIRT playbook creation"</td></tr>
+      <tr><td>Let's Defend</td><td>Incident Management and Incident Response paths with real scenarios</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== MODULE 8 — EXPERT TRACK ==================== -->
+<div class="page-break" id="mod8">
+  <div class="module-header">
+    <span class="module-number">Module 8</span>
+    <div class="module-title">Expert Track — <span>Threat Hunting &amp; Maturity</span></div>
+    <div class="module-desc">From reactive analyst to proactive hunter. Metrics, automation and career roadmap.</div>
+  </div>
+  <span class="level-badge level-expert">Expert</span>
+
+  <h2>Threat Hunting — From Reaction to Proaction</h2>
+  <p>Threat Hunting is the proactive search for threats that have already bypassed automated detection controls. The hunter starts from a hypothesis based on known TTPs and searches for evidence in the environment.</p>
+
+  <div class="highlight-box">
+    <div class="highlight-box-title">🏹 THREAT HUNTING PROCESS (Hypothesis Loop)</div>
+    <div style="font-size:8.5pt;line-height:2.2;">
+      <strong style="color:var(--accent-blue)">1. HYPOTHESIS</strong> — Based on threat intel, adversary report, MITRE ATT&CK, red team exercise or analyst intuition.<br>
+      <em style="color:var(--text-muted)">Example: "APT X uses WMI subscriptions for persistence. Check if there are unauthorized subscriptions in the environment."</em><br>
+      <strong style="color:var(--accent-yellow)">2. INVESTIGATE</strong> — Search the data: Falcon Spotlight, QRadar AQL, MDE KQL, AD logs. Collect evidence that confirms or refutes the hypothesis.<br>
+      <strong style="color:var(--accent-orange)">3. DISCOVER</strong> — Threat found → IR lifecycle. Not found → hypothesis refuted; document as negative evidence.<br>
+      <strong style="color:var(--accent-green)">4. INFORM</strong> — Transform the hunt into automated detection (Custom IOA, QRadar rule, KQL alert). Share findings with the team.
+    </div>
+  </div>
+
+  <h3>Hunting Queries — Falcon Spotlight + MDE KQL</h3>
+
+  <pre><span class="comment">// HUNT: WMI Event Subscriptions (Persistence — T1546.003)</span>
+<span class="keyword">DeviceEvents</span>
+| <span class="keyword">where</span> ActionType == <span class="string">"WmiBindEventFilterToConsumer"</span>
+| <span class="keyword">where</span> Timestamp > ago(7d)
+| <span class="keyword">project</span> Timestamp, DeviceName, InitiatingProcessAccountName,
+          InitiatingProcessCommandLine, AdditionalFields
+
+<span class="comment">// HUNT: Scheduled Tasks created by suspicious processes (T1053.005)</span>
+<span class="keyword">DeviceProcessEvents</span>
+| <span class="keyword">where</span> FileName == <span class="string">"schtasks.exe"</span>
+| <span class="keyword">where</span> ProcessCommandLine <span class="keyword">contains</span> <span class="string">"/create"</span>
+| <span class="keyword">where</span> InitiatingProcessFileName <span class="keyword">!in~</span> (
+    <span class="string">"services.exe"</span>, <span class="string">"msiexec.exe"</span>, <span class="string">"setup.exe"</span>, <span class="string">"install.exe"</span>)
+| <span class="keyword">project</span> Timestamp, DeviceName, AccountName,
+          ProcessCommandLine, InitiatingProcessFileName
+
+<span class="comment">// HUNT: LSASS Memory Access (Credential Dumping — T1003.001)</span>
+<span class="keyword">DeviceEvents</span>
+| <span class="keyword">where</span> ActionType == <span class="string">"OpenProcessApiCall"</span>
+| <span class="keyword">where</span> FileName == <span class="string">"lsass.exe"</span>
+| <span class="keyword">where</span> InitiatingProcessFileName <span class="keyword">!in~</span> (
+    <span class="string">"MsMpEng.exe"</span>, <span class="string">"csrss.exe"</span>, <span class="string">"werfault.exe"</span>)
+| <span class="keyword">project</span> Timestamp, DeviceName, AccountName,
+          InitiatingProcessFileName, InitiatingProcessCommandLine</pre>
+
+  <h3>Threat Intelligence Sources for Hunting</h3>
+  <div class="cols-2">
+    <div class="card">
+              <div class="card-title" style="color:var(--accent-blue)">Free Sources</div>
+      <ul>
+        <li><strong>MITRE ATT&CK</strong> — attack.mitre.org (APT TTPs)</li>
+        <li><strong>VirusTotal</strong> — IOC analysis (hash, IP, domain)</li>
+        <li><strong>AlienVault OTX</strong> — Community threat intel pulses</li>
+        <li><strong>abuse.ch</strong> — MalwareBazaar, URLhaus, Feodo Tracker</li>
+        <li><strong>CISA KEV</strong> — Known Exploited Vulnerabilities catalog</li>
+        <li><strong>ANY.RUN / Hybrid Analysis</strong> — Public sandbox</li>
+        <li><strong>Shodan</strong> — Exposed adversary infrastructure</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-orange)">Premium / Commercial Sources</div>
+      <ul>
+        <li><strong>CrowdStrike Falcon Intelligence</strong> — Intel integrated into Falcon</li>
+        <li><strong>Recorded Future</strong> — Threat intel with risk context</li>
+        <li><strong>Mandiant Advantage</strong> — APT and threat actor intel</li>
+        <li><strong>Microsoft Defender TI</strong> — Intel integrated into Microsoft ecosystem</li>
+        <li><strong>VirusTotal Enterprise</strong> — Hunting rules, retrohunt, advanced pivoting</li>
+        <li><strong>Palo Alto Unit 42</strong> — Research reports on active campaigns</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Maturity Metrics — What to Measure</h2>
+
+  <table>
+    <thead><tr><th>Metric</th><th>Formula / Definition</th><th>Maturity Target</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>MTTD</strong><br><span style="font-size:7.5pt;color:var(--text-muted)">Mean Time to Detect</span></td>
+        <td>Average time between attack start and first detection</td>
+        <td>&lt; 1 hour for P1/P2</td>
+      </tr>
+      <tr>
+        <td><strong>MTTR</strong><br><span style="font-size:7.5pt;color:var(--text-muted)">Mean Time to Respond</span></td>
+        <td>Average time between detection and containment/resolution</td>
+        <td>&lt; 4 hours for P1/P2</td>
+      </tr>
+      <tr>
+        <td><strong>FP Rate</strong></td>
+        <td>FPs / Total alerts × 100</td>
+        <td>&lt; 15% (tuning target)</td>
+      </tr>
+      <tr>
+        <td><strong>MITRE Coverage</strong></td>
+        <td>% of ATT&CK techniques covered by active detections</td>
+        <td>Increasing quarter-over-quarter</td>
+      </tr>
+      <tr>
+        <td><strong>Sensor Coverage</strong></td>
+        <td>% of endpoints with EDR installed and active</td>
+        <td>&gt; 98%</td>
+      </tr>
+      <tr>
+        <td><strong>Incidents Closed per Analyst</strong></td>
+        <td>Volume of incidents closed per analyst per period</td>
+        <td>Baseline + trend analysis</td>
+      </tr>
+      <tr>
+        <td><strong>Recurrence Rate</strong></td>
+        <td>% of incidents with the same recurring type</td>
+        <td>Decreasing — indicates improvement</td>
+      </tr>
+      <tr>
+        <td><strong>Playbook Coverage</strong></td>
+        <td>% of incident types with documented playbook</td>
+        <td>&gt; 90% of recurring types</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Automation — SOAR &amp; IR Scripts</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-purple)">SOAR Automation Use Cases</div>
+      <ul>
+        <li>Auto-enrich IOCs (hash → VT score) on alert receipt</li>
+        <li>Auto-assign detections by type to specific analysts</li>
+        <li>Auto-block confirmed C2 IPs on the firewall</li>
+        <li>Auto-disable account on credential dump + new login from external IP</li>
+        <li>Auto-notify user when clicked phishing is detected</li>
+        <li>Auto-create ITSM ticket with alert context</li>
+        <li>Auto-scan IOC across all endpoints via Falcon API</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-cyan)">Python + APIs for Automation</div>
+      <pre style="font-size:7pt;"><span class="comment"># Falcon API — fetch open detections</span>
+<span class="keyword">import</span> falconpy
+
+falcon = falconpy.Detects(
+  client_id=<span class="string">"CLIENT_ID"</span>,
+  client_secret=<span class="string">"SECRET"</span>
+)
+detects = falcon.query_detects(
+  filter=<span class="string">"status:'new'"</span>,
+  sort=<span class="string">"first_behavior.desc"</span>
+)
+<span class="comment"># Returns IDs for pivot and enrichment</span></pre>
+      <p style="font-size:7.5pt;color:var(--text-secondary);margin-top:2mm;">
+        Explore: <strong>FalconPy SDK</strong>, <strong>Microsoft Graph SDK for Python</strong>, <strong>QRadar REST API</strong>. Automate repetitive IOC searches and enrichment workflows.
+      </p>
+    </div>
+  </div>
+
+  <h2>Certifications — Career Roadmap</h2>
+
+  <div class="roadmap">
+    <div class="roadmap-item foundation">
+      <div class="roadmap-title">Foundation — Start Here</div>
+      <div class="roadmap-desc">
+        <span class="tool-tag tag-concept">CompTIA Security+</span>
+        <span class="tool-tag tag-concept">CompTIA CySA+</span>
+        <span class="tool-tag tag-concept">Google Cybersecurity Certificate</span>
+        <br><span style="color:var(--text-muted);font-size:8pt;">Security fundamentals, SOC/IR basics, market recognition.</span>
+      </div>
+    </div>
+    <div class="roadmap-item intermediate">
+      <div class="roadmap-title">Intermediate — Blue Team Focused</div>
+      <div class="roadmap-desc">
+        <span class="tool-tag tag-edr">CrowdStrike CCFA / CCFH</span>
+        <span class="tool-tag tag-siem">IBM QRadar SIEM Analyst</span>
+        <span class="tool-tag tag-identity">Microsoft SC-200</span>
+        <br><span style="color:var(--text-muted);font-size:8pt;">Certifications specific to daily tools. SC-200 covers MDE + Defender for Office + Sentinel.</span>
+      </div>
+    </div>
+    <div class="roadmap-item advanced">
+      <div class="roadmap-title">Advanced — IR &amp; Forensics</div>
+      <div class="roadmap-desc">
+        <span class="tool-tag tag-concept">GCIH (GIAC Certified Incident Handler)</span>
+        <span class="tool-tag tag-concept">GCFE (GIAC Certified Forensic Examiner)</span>
+        <span class="tool-tag tag-concept">ECIH (EC-Council)</span>
+        <br><span style="color:var(--text-muted);font-size:8pt;">GCIH is the industry benchmark for IR. Covers the full NIST cycle with technical depth.</span>
+      </div>
+    </div>
+    <div class="roadmap-item expert">
+      <div class="roadmap-title">Expert — Threat Hunting &amp; Detection</div>
+      <div class="roadmap-desc">
+        <span class="tool-tag tag-concept">GDAT (GIAC Defending Advanced Threats)</span>
+        <span class="tool-tag tag-concept">GCTI (GIAC Cyber Threat Intelligence)</span>
+        <span class="tool-tag tag-concept">OSCP (offensive perspective)</span>
+        <span class="tool-tag tag-concept">CrowdStrike CCFR (Falcon Responder)</span>
+        <br><span style="color:var(--text-muted);font-size:8pt;">Senior level. GCTI is excellent for intel-driven threat hunting. OSCP provides the attacker's perspective.</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>12-Month Study Roadmap</h2>
+
+  <table>
+    <thead><tr><th>Period</th><th>Focus</th><th>Platforms</th><th>Goal</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--accent-green)">Months 1–2</strong></td>
+        <td>Foundations: Networking, Windows, MITRE ATT&CK, CIA Triad</td>
+        <td>TryHackMe (SOC L1), YouTube (13Cubed), MITRE site</td>
+        <td>Complete SOC Level 1 Path on THM</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-green)">Months 3–4</strong></td>
+        <td>EDR: CrowdStrike Falcon, MDE — triage, process tree, basic KQL</td>
+        <td>Falcon University, MS Learn (SC-200 prep), Let's Defend</td>
+        <td>CCFA or SC-200 (choose one)</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-blue)">Months 5–6</strong></td>
+        <td>SIEM: QRadar AQL, correlation, offenses. Email: phishing, BEC, MDO</td>
+        <td>IBM Skills, Let's Defend (Phishing Path), THM</td>
+        <td>IBM QRadar SIEM Analyst cert</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-blue)">Months 7–8</strong></td>
+        <td>Full IR Lifecycle: NIST SP 800-61, containment, reports</td>
+        <td>HTB Sherlocks, Let's Defend IR scenarios, NIST docs</td>
+        <td>Create 3 playbooks for real work scenarios</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-orange)">Months 9–10</strong></td>
+        <td>Detection Engineering: Custom IOA, Sigma rules, tuning</td>
+        <td>SigmaHQ GitHub, Uncoder.io, Detection Engineering blogs</td>
+        <td>Create 5 Custom IOAs or Sigma rules for the environment</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--accent-purple)">Months 11–12</strong></td>
+        <td>Threat Hunting: hypotheses, hunting queries, threat intel</td>
+        <td>HTB Pro Labs, SANS Webcasts, CrowdStrike University</td>
+        <td>GCIH prep or CCFH (CrowdStrike Falcon Hunter)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Expert Analyst Habits</h2>
+
+  <div class="cols-2">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-green)">Daily Habits</div>
+      <ul>
+        <li>Read 1 threat intel report per day (vendor blogs, CISA advisories)</li>
+        <li>Document every investigation, even the simple ones</li>
+        <li>Question every FP: "Why did it fire? How can the rule be improved?"</li>
+        <li>Share findings with the team — collective knowledge is strength</li>
+        <li>Keep the MITRE ATT&CK Navigator updated with environment TTPs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent-purple)">Expert Analyst Mindset</div>
+      <ul>
+        <li><strong>Assume Breach</strong> — The adversary may already be inside. Look for evidence.</li>
+        <li><strong>Defense in Depth</strong> — No single tool is sufficient alone.</li>
+        <li><strong>Attacker's Perspective</strong> — Think like the attacker to detect better.</li>
+        <li><strong>Data-Driven</strong> — Decisions based on evidence, not intuition.</li>
+        <li><strong>Continuous Improvement</strong> — Every incident is an opportunity to evolve.</li>
+        <li><strong>Communicate Clearly</strong> — Translating technical to executive is a critical skill.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-expert">
+    <span class="callout-icon">🟣 Expert Final: Community Contribution</span>
+    Truly expert analysts give back: they publish Sigma rules on SigmaHQ, share IOCs on public platforms, write blog posts about observed TTPs (with company approval), and participate in groups like FIRST, sector ISACs, and blue team Discord/Slack communities. This accelerates both your growth and the community's.
+  </div>
+
+  <hr class="divider">
+
+  <h2>Consolidated References &amp; Resources</h2>
+
+  <div class="cols-2">
+    <div>
+      <h4>Documents &amp; Frameworks</h4>
+      <ul style="font-size:8pt;">
+        <li>NIST SP 800-61 Rev.2 — nvlpubs.nist.gov</li>
+        <li>MITRE ATT&CK — attack.mitre.org</li>
+        <li>NIST CSF 2.0 — nist.gov/cyberframework</li>
+        <li>CIS Controls v8 — cisecurity.org</li>
+        <li>OWASP — owasp.org</li>
+        <li>Sigma Rules — github.com/SigmaHQ/sigma</li>
+        <li>CISA Playbooks — cisa.gov/resources</li>
+      </ul>
+
+      <h4>Practice Platforms</h4>
+      <ul style="font-size:8pt;">
+        <li>TryHackMe — tryhackme.com</li>
+        <li>Hack The Box — hackthebox.com</li>
+        <li>Let's Defend — letsdefend.io</li>
+        <li>Blue Team Labs Online — blueteamlabs.online</li>
+        <li>CyberDefenders — cyberdefenders.org</li>
+        <li>SANS Cyber Aces — cyberaces.org</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Investigation Tools</h4>
+      <ul style="font-size:8pt;">
+        <li>VirusTotal — virustotal.com</li>
+        <li>ANY.RUN — app.any.run</li>
+        <li>Hybrid Analysis — hybrid-analysis.com</li>
+        <li>MXToolbox — mxtoolbox.com</li>
+        <li>Shodan — shodan.io</li>
+        <li>abuse.ch — abuse.ch</li>
+        <li>URLScan.io — urlscan.io</li>
+        <li>MITRE ATT&CK Navigator — mitre-attack.github.io</li>
+        <li>Uncoder.io (Sigma converter) — uncoder.io</li>
+      </ul>
+
+      <h4>Recommended YouTube Channels</h4>
+      <ul style="font-size:8pt;">
+        <li>13Cubed — Windows DFIR and Forensics</li>
+        <li>John Hammond — CTF, Malware Analysis</li>
+        <li>Gerald Auger (Simply Cyber) — Blue Team Career</li>
+        <li>SANS Institute — Webcasts and technical talks</li>
+        <li>CrowdStrike — Falcon demos and threat intel reports</li>
+        <li>Microsoft Security — MDE, Sentinel, Entra ID</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="highlight-box" style="text-align:center;">
+    <div class="highlight-box-title" style="text-align:center; font-size:10pt;">🎯 Final Message</div>
+    <p style="font-size:9pt; color:var(--text-secondary); margin:0; line-height:1.8;">
+      The best CSIRT analyst is not the one who knows the most tools —<br>
+      it is the one who <strong style="color:var(--text-primary)">thinks critically</strong>, <strong style="color:var(--text-primary)">documents everything</strong>,<br>
+      <strong style="color:var(--text-primary)">learns from every incident</strong>, and <strong style="color:var(--text-primary)">makes the whole team better</strong>.<br><br>
+      Every false positive you document is a future detection rule.<br>
+      Every incident you close is a lesson that protects the next environment.<br>
+      Every playbook you write is a gift to the analyst who comes after you.
+    </p>
+  </div>
+
+</div>
+<!-- /mod8 -->
+
+<!-- ==================== FOOTER ==================== -->
+<div class="book-footer">
+  <div style="margin-bottom:2mm;">
+    <span class="tool-tag tag-edr">CrowdStrike Falcon</span>
+    <span class="tool-tag tag-edr">Microsoft Defender for Endpoint</span>
+    <span class="tool-tag tag-siem">IBM QRadar</span>
+    <span class="tool-tag tag-identity">Entra ID</span>
+    <span class="tool-tag tag-email">Defender for Office 365</span>
+    <span class="tool-tag tag-concept">NIST SP 800-61</span>
+    <span class="tool-tag tag-concept">MITRE ATT&CK</span>
+  </div>
+  CSIRT Analyst — From Foundation to Expert &nbsp;|&nbsp; v1.0 &nbsp;|&nbsp; 2025–2026
+  <br>
+  <span style="font-size:7pt;">Independent study guide for Incident Response analysts focused on Endpoint, SIEM, Identity &amp; Email security.</span>
+</div>
+
+</div>
+<!-- /book -->
+</body>
+</html>
